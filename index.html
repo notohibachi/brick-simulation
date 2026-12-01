@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>薪ストーブ・ペチカ レンガ3D組み立てシミュレーター | 耐火煉瓦・蓄熱ストーブ設計ツール</title>
+    <meta name="description" content="ブラウザ上で薪ストーブ・ペチカ・ロケットストーブ・メーソンリーヒーターのレンガ（煉瓦）積み・炉壁・炉台を3Dシミュレーションできる無料設計ツール。JIS並型・赤レンガ対応、必要レンガ丁数の自動集計や段数ごとの断面確認が可能です。">
+    <meta name="keywords" content="薪ストーブ,レンガ,煉瓦,ペチカ,シミュレーション,3D,ロケットストーブ,メーソンリーヒーター,蓄熱ストーブ,耐火レンガ,耐火煉瓦,JIS並型,炉台,炉壁,レンガ積み,DIY,設計">
+    <meta name="robots" content="index, follow">
+    <!-- OGP (SNS・検索シェア最適化) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="薪ストーブ・ペチカ レンガ3D組み立てシミュレーター">
+    <meta property="og:description" content="薪ストーブ・ペチカ・ロケットストーブのレンガ積みを3Dで無料シミュレーション。JIS並・赤並サイズや必要レンガ数の自動計算に対応。">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="薪ストーブ・ペチカ レンガ3D組み立てシミュレーター">
+    <meta name="twitter:description" content="薪ストーブ・ペチカ・ロケットストーブのレンガ積みを3Dで無料シミュレーション。JIS並・赤並サイズや必要レンガ数の自動計算に対応。">
+    <!-- 構造化データ (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "薪ストーブ・ペチカ レンガ3D組み立てシミュレーター",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Web Browser",
+      "inLanguage": "ja",
+      "description": "薪ストーブ、ペチカ、ロケットストーブ、メーソンリーヒーターの耐火レンガ・赤レンガ積みをブラウザ上で3D設計・シミュレーションできる無料ツール。",
+      "keywords": "薪ストーブ, レンガ, 煉瓦, ペチカ, シミュレーション, ロケットストーブ, 蓄熱ストーブ, 耐火レンガ"
+    }
+    </script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Google Fonts: Noto Sans JP & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+        /* ポップアップ解説（ホバー/クリック表示） */
+        .info-popover {
+            display: none;
+        }
+        .info-wrap:hover .info-popover,
+        .info-wrap.open .info-popover {
+            display: block;
+        }
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 h-screen w-screen flex flex-col md:flex-row">
+
+    <!-- 左側・上部のコントロールパネル -->
+    <aside class="w-full md:w-80 lg:w-96 bg-slate-800 border-b md:border-b-0 md:border-r border-slate-700 flex flex-col z-10 max-h-[48vh] md:max-h-screen overflow-y-auto shadow-xl">
+        <!-- ヘッダー -->
+        <div class="px-3.5 py-2.5 border-b border-slate-700 bg-slate-850 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <h1 class="text-sm font-bold text-amber-400 flex items-center gap-1.5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path>
+                    </svg>
+                    蓄熱ストーブ設計
+                </h1>
+                <span class="text-[10px] text-slate-400 font-mono" id="header-dim-label">230×114×65mm</span>
+            </div>
+            <button onclick="openHelpModal()" class="text-[11px] bg-slate-700 hover:bg-slate-600 text-cyan-300 px-2 py-1 rounded font-semibold transition flex items-center gap-1">
+                <span>?</span> 操作ガイド
+            </button>
+        </div>
+
+        <div class="p-3 space-y-2.5 flex-1 flex flex-col justify-between">
+            <div class="space-y-2.5">
+                <!-- 操作モード＆レンガ種別 -->
+                <div class="space-y-2">
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button id="mode-add" onclick="setMode('add')" class="py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-amber-600 text-white shadow transition" title="配置 [A]">
+                            + 配置 (A)
+                        </button>
+                        <button id="mode-delete" onclick="setMode('delete')" class="py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-slate-700 text-slate-300 hover:bg-slate-600 transition" title="削除 [D]">
+                            × 削除 (D)
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button onclick="selectBrickType('fire_full')" data-type="fire_full" class="brick-btn py-1.5 px-2 rounded-lg border border-amber-500 bg-slate-700 text-left transition flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-xs bg-[#e5c07b] shrink-0"></span>
+                            <span class="text-[11px] font-bold truncate">耐火 並</span>
+                        </button>
+                        <button onclick="selectBrickType('fire_half')" data-type="fire_half" class="brick-btn py-1.5 px-2 rounded-lg border border-transparent bg-slate-700/60 hover:bg-slate-700 text-left transition flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-xs bg-[#e5c07b] shrink-0"></span>
+                            <span class="text-[11px] font-bold truncate">耐火 半</span>
+                        </button>
+                        <button onclick="selectBrickType('fire_yokan')" data-type="fire_yokan" class="brick-btn py-1.5 px-2 rounded-lg border border-transparent bg-slate-700/60 hover:bg-slate-700 text-left transition flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-xs bg-[#e5c07b] shrink-0"></span>
+                            <span class="text-[11px] font-bold truncate">耐火 羊羹</span>
+                        </button>
+                        <button onclick="selectBrickType('red_full')" data-type="red_full" class="brick-btn py-1.5 px-2 rounded-lg border border-transparent bg-slate-700/60 hover:bg-slate-700 text-left transition flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-xs bg-[#b94a3e] shrink-0"></span>
+                            <span class="text-[11px] font-bold truncate">赤 並</span>
+                        </button>
+                        <button onclick="selectBrickType('red_half')" data-type="red_half" class="brick-btn py-1.5 px-2 rounded-lg border border-transparent bg-slate-700/60 hover:bg-slate-700 text-left transition flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-xs bg-[#b94a3e] shrink-0"></span>
+                            <span class="text-[11px] font-bold truncate">赤 半</span>
+                        </button>
+                        <button onclick="selectBrickType('red_yokan')" data-type="red_yokan" class="brick-btn py-1.5 px-2 rounded-lg border border-transparent bg-slate-700/60 hover:bg-slate-700 text-left transition flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-xs bg-[#b94a3e] shrink-0"></span>
+                            <span class="text-[11px] font-bold truncate">赤 羊羹</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 仮想3軸回転コントロール（基礎グリッド比率を維持したままX/Y/Zスパンを回転） -->
+                <div class="bg-slate-700/50 p-2 rounded-lg space-y-1.5 relative">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-bold text-amber-300">仮想3軸回転 (比率維持)</span>
+                        <div class="flex items-center gap-1.5 font-mono text-[10px] text-cyan-300">
+                            <span id="ratio-badge" class="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-600">比率 4:1:2</span>
+                            <div class="info-wrap relative">
+                                <button type="button" onclick="this.parentElement.classList.toggle('open')" class="w-4 h-4 rounded-full bg-slate-600 text-[10px] text-cyan-300 font-bold">i</button>
+                                <div class="info-popover fixed md:absolute left-4 md:left-auto right-4 md:right-0 top-16 md:top-6 w-72 bg-slate-900 border border-cyan-500/60 rounded-lg p-2.5 text-[11px] text-slate-200 shadow-2xl z-40 space-y-1">
+                                    <div class="font-bold text-cyan-300">仮想3軸回転＆ショートカット</div>
+                                    <div>Lの1/4 × Wの1/2 × H を基礎グリッドとして、現在の縦横高さ比率(X:Y:Z)を保ったまま各軸で90°回転させます。</div>
+                                    <div>• <span class="font-mono text-amber-300">[X]</span>: X軸仮想回転（YとZの比率を入替）</div>
+                                    <div>• <span class="font-mono text-amber-300">[R] / [Y]</span>: Y軸仮想回転（XとZの比率を入替）</div>
+                                    <div>• <span class="font-mono text-amber-300">[Z]</span>: Z軸仮想回転（XとYの比率を入替）</div>
+                                    <div>• <span class="font-mono text-amber-300">[0]</span>: 初期状態 (4:1:2) にリセット</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] font-mono text-slate-300 px-0.5">
+                        <span id="rot-x-label">X:0°</span>
+                        <span id="rot-y-label">Y:0°</span>
+                        <span id="rot-z-label">Z:0°</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1">
+                        <button onclick="rotateVirtualAxis('x')" class="py-1 px-1 bg-slate-600 hover:bg-rose-600 rounded text-[11px] font-bold transition">X回転 (X)</button>
+                        <button onclick="rotateVirtualAxis('y')" class="py-1 px-1 bg-slate-600 hover:bg-emerald-600 rounded text-[11px] font-bold transition">Y回転 (R)</button>
+                        <button onclick="rotateVirtualAxis('z')" class="py-1 px-1 bg-slate-600 hover:bg-sky-600 rounded text-[11px] font-bold transition">Z回転 (Z)</button>
+                        <button onclick="resetRotation()" class="py-1 px-1 bg-slate-800 hover:bg-slate-600 rounded text-[11px] font-semibold text-slate-300 transition">0° (0)</button>
+                    </div>
+                </div>
+
+                <!-- 段数スライス・実体化再生・透過切替 -->
+                <div class="bg-slate-700/50 p-2 rounded-lg space-y-1.5">
+                    <div class="flex justify-between items-center text-[11px]">
+                        <span class="font-bold text-amber-300">段数・透過</span>
+                        <span id="layer-display" class="font-mono bg-slate-800 px-1.5 py-0.5 rounded text-[10px] text-amber-400">全段表示</span>
+                    </div>
+                    <input type="range" id="layer-slider" min="1" max="20" value="20" class="w-full h-1.5 accent-amber-500 cursor-pointer" oninput="onLayerSliderInput(this.value)">
+                    <div class="grid grid-cols-3 gap-1">
+                        <button onclick="setLayerFilterMode('hide_above')" data-lmode="hide_above" class="lmode-btn py-1 px-1 rounded text-[10px] font-bold bg-amber-600 text-white transition">上段非表示</button>
+                        <button onclick="setLayerFilterMode('ghost_above')" data-lmode="ghost_above" class="lmode-btn py-1 px-1 rounded text-[10px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-600 transition">上段透過</button>
+                        <button onclick="setLayerFilterMode('only_layer')" data-lmode="only_layer" class="lmode-btn py-1 px-1 rounded text-[10px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-600 transition">指定段のみ</button>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1 pt-0.5">
+                        <button id="play-build-btn" onclick="toggleBuildAnimation()" class="col-span-2 py-1 px-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-[10px] font-bold transition truncate">▶ 1段目から順実体化</button>
+                        <button onclick="setTransparencyMode('opaque')" data-tmode="opaque" class="trans-btn py-1 px-1 rounded text-[10px] font-bold bg-cyan-600 text-white transition">不透明</button>
+                        <button onclick="setTransparencyMode('outer')" data-tmode="outer" class="trans-btn py-1 px-1 rounded text-[10px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-600 transition">外装透</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1">
+                        <button onclick="setTransparencyMode('all')" data-tmode="all" class="trans-btn py-1 px-1 rounded text-[10px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-600 transition">全体透過 (T)</button>
+                        <button onclick="openStatsModal()" class="py-1 px-1.5 bg-slate-800 hover:bg-slate-600 text-amber-300 rounded text-[10px] font-bold transition flex items-center justify-center gap-1">
+                            <span>集計:</span><span id="count-total-compact" class="font-mono text-white">0.0丁</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- テンプレート＆データ入出力 -->
+                <div class="grid grid-cols-5 gap-1">
+                    <button onclick="loadPreset('rocket')" class="col-span-2 py-1.5 px-1.5 bg-slate-700 hover:bg-slate-600 rounded text-[10px] font-semibold transition truncate">ロケット風</button>
+                    <button onclick="loadPreset('masonry')" class="col-span-2 py-1.5 px-1.5 bg-slate-700 hover:bg-slate-600 rounded text-[10px] font-semibold transition truncate">二重蓄熱炉</button>
+                    <button onclick="clearAll()" class="py-1.5 px-1 bg-red-900/70 hover:bg-red-800 text-red-200 rounded text-[10px] font-semibold transition">クリア</button>
+                    <button onclick="exportData()" class="col-span-2 py-1 bg-slate-700/80 hover:bg-slate-600 rounded text-[10px] font-medium transition">JSON保存</button>
+                    <button onclick="openImportModal()" class="col-span-3 py-1 bg-slate-700/80 hover:bg-slate-600 rounded text-[10px] font-medium transition">JSON読込</button>
+                </div>
+            </div>
+
+            <!-- 最下部：基準レンガ寸法＆配置可能エリア（上下に並べて配置） -->
+            <div class="space-y-2 pt-1 border-t border-slate-700">
+                <!-- 1. 基準レンガ寸法 -->
+                <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-700 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-slate-300">基準レンガ (mm)</span>
+                        <div class="flex gap-1">
+                            <button onclick="setBaseDimensions(230, 114, 65)" class="text-[10px] bg-slate-700 hover:bg-slate-600 px-2 py-0.5 rounded text-slate-200 font-medium">JIS並</button>
+                            <button onclick="setBaseDimensions(210, 100, 60)" class="text-[10px] bg-slate-700 hover:bg-slate-600 px-2 py-0.5 rounded text-slate-200 font-medium">赤並</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <div class="flex items-center bg-slate-800 border border-slate-600 rounded px-1.5 py-0.5">
+                            <span class="text-[10px] text-slate-400 mr-1">L</span>
+                            <input type="number" id="dim-l" value="230" min="50" max="500" step="1" onchange="updateBrickDimensions()" class="w-full bg-transparent text-[11px] font-mono text-white focus:outline-none">
+                        </div>
+                        <div class="flex items-center bg-slate-800 border border-slate-600 rounded px-1.5 py-0.5">
+                            <span class="text-[10px] text-slate-400 mr-1">W</span>
+                            <input type="number" id="dim-w" value="114" min="30" max="300" step="1" onchange="updateBrickDimensions()" class="w-full bg-transparent text-[11px] font-mono text-white focus:outline-none">
+                        </div>
+                        <div class="flex items-center bg-slate-800 border border-slate-600 rounded px-1.5 py-0.5">
+                            <span class="text-[10px] text-slate-400 mr-1">H</span>
+                            <input type="number" id="dim-h" value="65" min="20" max="200" step="1" onchange="updateBrickDimensions()" class="w-full bg-transparent text-[11px] font-mono text-white focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 配置可能エリアサイズ -->
+                <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-700 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-slate-300">配置可能エリア (半丁)</span>
+                        <div class="flex gap-1">
+                            <button onclick="setBuildArea(12, 12)" class="text-[10px] bg-slate-700 hover:bg-slate-600 px-1.5 py-0.5 rounded text-slate-200">12×12</button>
+                            <button onclick="setBuildArea(16, 16)" class="text-[10px] bg-slate-700 hover:bg-slate-600 px-1.5 py-0.5 rounded text-slate-200">16×16</button>
+                            <button onclick="setBuildArea(24, 24)" class="text-[10px] bg-slate-700 hover:bg-slate-600 px-1.5 py-0.5 rounded text-slate-200">24×24</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div class="flex items-center bg-slate-800 border border-slate-600 rounded px-1.5 py-0.5">
+                            <span class="text-[10px] text-slate-400 mr-1">横X</span>
+                            <input type="number" id="area-x" value="16" min="4" max="64" step="2" onchange="updateBuildArea()" class="w-full bg-transparent text-[11px] font-mono text-white focus:outline-none">
+                        </div>
+                        <div class="flex items-center bg-slate-800 border border-slate-600 rounded px-1.5 py-0.5">
+                            <span class="text-[10px] text-slate-400 mr-1">奥Z</span>
+                            <input type="number" id="area-z" value="16" min="4" max="64" step="2" onchange="updateBuildArea()" class="w-full bg-transparent text-[11px] font-mono text-white focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- レンガ集計ポップアップモーダル -->
+    <div id="stats-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center z-50 p-4" onclick="if(event.target===this) closeStatsModal()">
+        <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-xs w-full p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+                <h3 class="text-xs font-bold text-amber-400">必要レンガ集計</h3>
+                <button onclick="closeStatsModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+            </div>
+            <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between"><span class="text-slate-300">耐火 (並 / 1丁):</span><span id="count-fire-full" class="font-mono font-bold text-amber-300">0 個</span></div>
+                <div class="flex justify-between"><span class="text-slate-300">耐火 (半 / 半丁):</span><span id="count-fire-half" class="font-mono font-bold text-amber-300">0 個</span></div>
+                <div class="flex justify-between"><span class="text-slate-300">耐火 (羊羹 / 半ペタ):</span><span id="count-fire-yokan" class="font-mono font-bold text-amber-300">0 個</span></div>
+                <div class="flex justify-between"><span class="text-slate-300">赤 (並 / 1丁):</span><span id="count-red-full" class="font-mono font-bold text-rose-400">0 個</span></div>
+                <div class="flex justify-between"><span class="text-slate-300">赤 (半 / 半丁):</span><span id="count-red-half" class="font-mono font-bold text-rose-400">0 個</span></div>
+                <div class="flex justify-between"><span class="text-slate-300">赤 (羊羹 / 半ペタ):</span><span id="count-red-yokan" class="font-mono font-bold text-rose-400">0 個</span></div>
+                <div class="border-t border-slate-700 pt-1.5 flex justify-between font-bold text-sm">
+                    <span>合計 (並型換算):</span><span id="count-total" class="font-mono text-white">0.0 丁</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 操作ガイドポップアップモーダル -->
+    <div id="help-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center z-50 p-4" onclick="if(event.target===this) closeHelpModal()">
+        <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-sm w-full p-4 shadow-2xl space-y-2.5 text-xs text-slate-300">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+                <h3 class="text-sm font-bold text-cyan-300">操作・ショートカット一覧</h3>
+                <button onclick="closeHelpModal()" class="text-slate-400 hover:text-white text-sm">✕</button>
+            </div>
+            <div>• <span class="text-amber-300 font-semibold">クリック / タップ:</span> レンガ配置・削除（Mac2本指タップ対応）</div>
+            <div>• <span class="text-amber-300 font-semibold">橋渡し配置:</span> 離して置いた2つのレンガの側面にカーソルを合わせると、隙間を跨いで上に橋渡し配置できます</div>
+            <div>• <span class="text-amber-300 font-semibold">[X] / [R](Y) / [Z] / [0]:</span> 仮想X・Y・Z軸90°回転 / 0°リセット（基礎グリッド比率維持）</div>
+            <div>• <span class="text-amber-300 font-semibold">[A] / [D] / [T]:</span> 配置モード / 削除モード / 透過切替</div>
+            <div class="text-[11px] text-slate-400 pt-1" id="help-sub-dim">半丁 / ようかん寸法</div>
+        </div>
+    </div>
+
+    <!-- JSONインポート用モーダル -->
+    <div id="import-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <h3 class="text-sm font-bold text-amber-400">JSONデータの読み込み（インポート）</h3>
+                <button onclick="closeImportModal()" class="text-slate-400 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <p class="text-xs text-slate-300">「JSON保存」でコピーした設計データを下の枠に貼り付けてください。</p>
+            <textarea id="import-textarea" rows="8" placeholder='[{"id": ..., "type": "fire_full", ...}] または {"dim": {...}, "bricks": [...]}' class="w-full bg-slate-900 border border-slate-600 rounded-lg p-3 text-xs font-mono text-slate-200 focus:border-amber-500 focus:outline-none"></textarea>
+            <div class="flex justify-end gap-2 pt-1">
+                <button onclick="closeImportModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs font-medium text-slate-200 transition">キャンセル</button>
+                <button onclick="importData()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 rounded-lg text-xs font-bold text-white shadow transition">読み込む</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- メイン3Dビューポート -->
+    <main class="flex-1 relative h-full bg-slate-950" id="canvas-container">
+        <!-- 操作ガイドオーバーレイ -->
+        <div class="absolute top-4 left-4 pointer-events-none bg-slate-900/75 backdrop-blur-sm border border-slate-700/80 px-3.5 py-2.5 rounded-xl text-xs text-slate-300 space-y-1 shadow-lg">
+            <div class="font-bold text-white mb-1">マウス・タッチ操作ガイド</div>
+            <div>🖱️ <span class="text-amber-400 font-semibold">左クリック:</span> レンガを配置 / 削除</div>
+        // カメラリセットボタン
+        <button onclick="resetCamera()" class="absolute bottom-4 right-4 bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-600 px-3 py-2 rounded-lg text-xs font-semibold shadow-lg flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            視点をリセット
+        </button>
+
+        <!-- SEO向けツール概要フッター（操作を妨げない控えめな配置） -->
+        <footer class="sr-only">
+            <h2>薪ストーブ・ペチカ・ロケットストーブ レンガ3D組み立てシミュレーション</h2>
+            <p>本ツールは、薪ストーブの炉台・炉壁や、ペチカ・メーソンリーヒーター・ロケットストーブなどの蓄熱式ストーブの耐火レンガ・赤レンガ（JIS並型 230×114×65mm、赤並 210×100×60mm）の積み方をブラウザ上で3Dシミュレーションし、必要なレンガ個数・丁数を自動計算できる無料Webアプリです。</p>
+        </footer>
+
+        <!-- 通知トースト -->
+        <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-amber-600 text-white px-4 py-2 rounded-full text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+            メッセージ
+        </div>
+    </main>
+
+    <script>
+        /**
+         * レンガ蓄熱ストーブ 3Dシミュレーター
+         * 基礎グリッド（1サブグリッドユニット）定義:
+         * - 基礎グリッド 1単位 = Lの1/4 × Wの1/2 × H (標準時 57.5mm × 57.5mm × 65mm)
+         * - 並型レンガ(1丁) = 4 × 2 × 1 基礎ユニット（合計8ユニット体積）
+         * - 半丁レンガ = 2 × 2 × 1 基礎ユニット（合計4ユニット体積）
+         * - ようかんレンガ = 4 × 1 × 1 基礎ユニット（合計4ユニット体積）
+         *
+         * 仮想比率回転（置き方 pose + 水平回転 yaw）:
+         * - 'flat' (横置き/平):    baseX=L, baseY=H, baseZ=W  -> 並型 4:1:2 (Y回転で 2:1:4)
+         * - 'edge' (横立て/小端):  baseX=L, baseY=W, baseZ=H  -> 並型 4:2:1 (Y回転で 1:2:4)
+         * - 'upright' (縦置き/立): baseX=H, baseY=W, baseZ=L  -> 並型 1:2:4 (Y回転で 4:2:1)
+         */
+        let brickDim = { l: 230, w: 114, h: 65 }; // デフォルト寸法: JIS並 (mm)
+        let UNIT_X = 0.5;   // 基礎グリッドX単位 (L/4 または W/2)
+        let UNIT_Z = 0.5;   // 基礎グリッドZ単位 (L/4 または W/2)
+        let UNIT_Y = 0.565; // 基礎グリッドY単位 (H)
+        const GAP = 0.025;  // 目地（モルタル）の隙間表現
+
+        // レンガの種類定義 (lUnits: 長さ基礎単位=4, wUnits: 幅基礎単位=2, hUnits: 厚み基礎単位=1)
+        const BRICK_TYPES = {
+            fire_full:  { name: '耐火レンガ(並)',       lUnits: 4, wUnits: 2, hUnits: 1, color: 0xe5c07b, edgeColor: 0xb5914d, weight: 1.0 },
+            fire_half:  { name: '耐火レンガ(半)',       lUnits: 2, wUnits: 2, hUnits: 1, color: 0xe5c07b, edgeColor: 0xb5914d, weight: 0.5 },
+            fire_yokan: { name: '耐火(ようかん)',       lUnits: 4, wUnits: 1, hUnits: 1, color: 0xe5c07b, edgeColor: 0xb5914d, weight: 0.5 },
+            red_full:   { name: '赤レンガ(並)',         lUnits: 4, wUnits: 2, hUnits: 1, color: 0xb94a3e, edgeColor: 0x822e25, weight: 1.0 },
+            red_half:   { name: '赤レンガ(半)',         lUnits: 2, wUnits: 2, hUnits: 1, color: 0xb94a3e, edgeColor: 0x822e25, weight: 0.5 },
+            red_yokan:  { name: '赤(ようかん)',         lUnits: 4, wUnits: 1, hUnits: 1, color: 0xb94a3e, edgeColor: 0x822e25, weight: 0.5 }
+        };
+
+        // アプリケーション状態
+        let currentMode = 'add'; // 'add' or 'delete'
+        let selectedType = 'fire_full';
+        // 仮想3軸回転状態:
+        // - axes: 現在のX, Y, Zに割り当てられているローカル軸 ('l' | 'h' | 'w')
+        // - rot:  各軸の累積90°回転ステップ (0..3)
+        let orientationState = {
+            axes: ['l', 'h', 'w'],
+            rot: { x: 0, y: 0, z: 0 }
+        };
+        let buildAreaHalfBricks = { x: 16, z: 16 }; // 半丁基準の配置可能エリア幅・奥行（基礎グリッドはその2倍）
+        let bricks = []; // 配置済みレンガのデータ配列
+        let maxLayerFilter = 20;
+        let layerFilterMode = 'hide_above'; // 'hide_above' | 'ghost_above' | 'only_layer'
+        let transparencyMode = 'opaque'; // 'opaque' | 'outer' | 'all'
+        let buildAnimTimer = null;
+
+        // Three.js 関連変数
+        let scene, camera, renderer, controls;
+        let raycaster, mouse;
+        let groundPlane, gridHelper;
+        let previewMesh;
+        let brickMeshes = new THREE.Group();
+        let isDragging = false;
+        let mouseDownPos = { x: 0, y: 0 };
+
+        // 初期化処理
+        window.onload = function() {
+            calculateUnitsFromDim();
+            initThree();
+            loadPreset('rocket'); // 初期サンプルとしてロケットストーブ風をロード
+            animate();
+        };
+
+        // 寸法(mm)から基礎グリッドユニット比率を計算
+        function calculateUnitsFromDim() {
+            // 基準幅 114mm (JIS並) を 1.0 (基礎グリッド2個分 = 0.5 × 2) としてスケーリング
+            const scale = 1.0 / 114;
+            UNIT_X = (brickDim.w / 2) * scale;
+            UNIT_Z = (brickDim.w / 2) * scale;
+            UNIT_Y = brickDim.h * scale;
+
+            // 長さ(L)と幅(W)の比率を並型レンガ(lUnits=4)に反映
+            const lengthSubUnits = Math.max(1, Math.round(brickDim.l / (brickDim.w / 2)));
+            BRICK_TYPES.fire_full.lUnits = lengthSubUnits;
+            BRICK_TYPES.fire_yokan.lUnits = lengthSubUnits;
+            BRICK_TYPES.red_full.lUnits = lengthSubUnits;
+            BRICK_TYPES.red_yokan.lUnits = lengthSubUnits;
+
+            // UI表示の更新
+            document.getElementById('header-dim-label').textContent = `${brickDim.l}×${brickDim.w}×${brickDim.h}mm`;
+            const helpSub = document.getElementById('help-sub-dim');
+            if (helpSub) {
+                helpSub.textContent = `半丁: ${Math.round(brickDim.l / 2)}×${brickDim.w}mm / ようかん: ${brickDim.l}×${Math.round(brickDim.w / 2)}mm`;
+            }
+            updateRotationLabels();
+        }
+
+        // プリセット寸法ボタン
+        function setBaseDimensions(l, w, h) {
+            document.getElementById('dim-l').value = l;
+            document.getElementById('dim-w').value = w;
+            document.getElementById('dim-h').value = h;
+            updateBrickDimensions();
+        }
+
+        // 寸法変更時の再構築処理
+        function updateBrickDimensions() {
+            const l = Math.max(50, Math.min(500, parseInt(document.getElementById('dim-l').value, 10) || 230));
+            const w = Math.max(30, Math.min(300, parseInt(document.getElementById('dim-w').value, 10) || 114));
+            const h = Math.max(20, Math.min(200, parseInt(document.getElementById('dim-h').value, 10) || 65));
+
+            brickDim = { l, w, h };
+            calculateUnitsFromDim();
+
+            // グリッドと既存レンガメッシュを再生成
+            rebuildGrid();
+            rebuildAllBricks();
+            createPreviewMesh();
+            showToast(`基準サイズを ${l}×${w}×${h}mm に変更しました`);
+        }
+
+        // 配置可能エリア（半丁数）の更新
+        function setBuildArea(x, z) {
+            document.getElementById('area-x').value = x;
+            document.getElementById('area-z').value = z;
+            updateBuildArea();
+        }
+
+        function updateBuildArea() {
+            const x = Math.max(4, Math.min(64, parseInt(document.getElementById('area-x').value, 10) || 16));
+            const z = Math.max(4, Math.min(64, parseInt(document.getElementById('area-z').value, 10) || 16));
+            buildAreaHalfBricks = { x, z };
+            rebuildGrid();
+            updateRaycast();
+            showToast(`配置エリアを ${x}×${z} マスに変更しました`);
+        }
+
+        function initThree() {
+            const container = document.getElementById('canvas-container');
+
+            // シーン作成
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0f172a);
+            scene.fog = new THREE.Fog(0x0f172a, 25, 60);
+
+            // カメラ作成
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(12, 12, 14);
+
+            // レンダラー作成
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // カメラコントロール (OrbitControls)
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.08;
+            controls.maxPolarAngle = Math.PI / 2 - 0.02;
+            controls.target.set(0, 2, 0);
+
+            // ライティング
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xfff5e6, 0.8);
+            dirLight.position.set(15, 25, 15);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 0.5;
+            dirLight.shadow.camera.far = 50;
+            const d = 15;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            scene.add(dirLight);
+
+            // 地面グリッド構築
+            rebuildGrid();
+
+            // レンガグループをシーンに追加
+            scene.add(brickMeshes);
+
+            // 配置プレビュー用メッシュ作成
+            createPreviewMesh();
+
+            // レイキャスター
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            // イベントリスナー登録
+            const domElem = renderer.domElement;
+            domElem.addEventListener('pointermove', onPointerMove);
+            domElem.addEventListener('pointerdown', onPointerDown);
+            domElem.addEventListener('pointerup', onPointerUp);
+            domElem.addEventListener('contextmenu', (e) => e.preventDefault());
+            window.addEventListener('keydown', onKeyDown);
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        // 仮想3軸回転状態を正規化（旧形式やpose形式とも完全互換）
+        function normalizeOrientation(rotOrObj) {
+            const validAxes = ['l', 'h', 'w'];
+            if (typeof rotOrObj === 'object' && rotOrObj !== null) {
+                if (Array.isArray(rotOrObj.axes) && rotOrObj.axes.length === 3 &&
+                    rotOrObj.axes.every(a => validAxes.includes(a))) {
+                    const r = rotOrObj.rot || {};
+                    return {
+                        axes: [...rotOrObj.axes],
+                        rot: {
+                            x: ((r.x || 0) % 4 + 4) % 4,
+                            y: ((r.y || 0) % 4 + 4) % 4,
+                            z: ((r.z || 0) % 4 + 4) % 4
+                        }
+                    };
+                }
+                if (rotOrObj.pose) {
+                    const yaw = ((rotOrObj.yaw || 0) % 4 + 4) % 4;
+                    let axes = ['l', 'h', 'w'];
+                    if (rotOrObj.pose === 'edge') axes = ['l', 'w', 'h'];
+                    else if (rotOrObj.pose === 'upright') axes = ['h', 'w', 'l'];
+                    if (yaw % 2 === 1) axes = [axes[2], axes[1], axes[0]];
+                    return { axes, rot: { x: 0, y: yaw, z: 0 } };
+                }
+                // 旧 {x, y, z} 形式
+                const rx = ((rotOrObj.x || 0) % 4 + 4) % 4;
+                const ry = ((rotOrObj.y || 0) % 4 + 4) % 4;
+                const rz = ((rotOrObj.z || 0) % 4 + 4) % 4;
+                let axes = ['l', 'h', 'w'];
+                if (rx % 2 === 1) axes = [axes[0], axes[2], axes[1]];
+                if (ry % 2 === 1) axes = [axes[2], axes[1], axes[0]];
+                if (rz % 2 === 1) axes = [axes[1], axes[0], axes[2]];
+                return { axes, rot: { x: rx, y: ry, z: rz } };
+            }
+            const yaw = ((rotOrObj || 0) % 4 + 4) % 4;
+            const axes = (yaw % 2 === 1) ? ['w', 'h', 'l'] : ['l', 'h', 'w'];
+            return { axes, rot: { x: 0, y: yaw, z: 0 } };
+        }
+
+        /**
+         * 基礎グリッド比率を維持した仮想X・Y・Z回転の占有スパン (spanX, spanY, spanZ) を計算
+         * 基礎グリッド1単位 = L/4 × W/2 × H (並型レンガの8分の1サイズ)
+         */
+        function getBrickSpans(type, rotOrObj) {
+            const info = BRICK_TYPES[type];
+            const ori = normalizeOrientation(rotOrObj);
+            const unitMap = {
+                l: info.lUnits, // 並型=4, 半丁=2, ようかん=4
+                h: info.hUnits, // 1
+                w: info.wUnits  // 並型=2, 半丁=2, ようかん=1
+            };
+
+            const spanX = unitMap[ori.axes[0]];
+            const spanY = unitMap[ori.axes[1]];
+            const spanZ = unitMap[ori.axes[2]];
+
+            return { spanX, spanY, spanZ, ori };
+        }
+
+        // グリッドと床面を現在のUNIT_X/Zおよび配置エリアに合わせて再構築
+        function rebuildGrid() {
+            if (gridHelper) scene.remove(gridHelper);
+            if (groundPlane) scene.remove(groundPlane);
+
+            // 半丁数 × 2 = 基礎グリッド数（L/4, W/2単位）
+            const subDivX = buildAreaHalfBricks.x * 2;
+            const subDivZ = buildAreaHalfBricks.z * 2;
+            const sizeX = subDivX * UNIT_X;
+            const sizeZ = subDivZ * UNIT_Z;
+
+            const maxDiv = Math.max(subDivX, subDivZ);
+            const maxUnit = Math.max(UNIT_X, UNIT_Z);
+            gridHelper = new THREE.GridHelper(maxDiv * maxUnit, maxDiv, 0x475569, 0x1e293b);
+            gridHelper.scale.set(
+                sizeX / (maxDiv * maxUnit),
+                1,
+                sizeZ / (maxDiv * maxUnit)
+            );
+            scene.add(gridHelper);
+
+            const planeGeo = new THREE.PlaneGeometry(sizeX, sizeZ);
+            planeGeo.rotateX(-Math.PI / 2);
+            const planeMat = new THREE.MeshBasicMaterial({ visible: false });
+            groundPlane = new THREE.Mesh(planeGeo, planeMat);
+            groundPlane.name = 'ground';
+            scene.add(groundPlane);
+        }
+
+        // 配置済みレンガのメッシュをすべて再生成
+        function rebuildAllBricks() {
+            while (brickMeshes.children.length > 0) {
+                const m = brickMeshes.children[0];
+                brickMeshes.remove(m);
+                m.geometry.dispose();
+                m.material.dispose();
+            }
+            bricks.forEach(b => createBrickMesh(b));
+            updateLayerVisibility(maxLayerFilter);
+        }
+
+        // プレビュー（ゴースト）メッシュの生成・更新
+        function createPreviewMesh() {
+            if (previewMesh) scene.remove(previewMesh);
+
+            const info = BRICK_TYPES[selectedType];
+            const { spanX, spanY, spanZ } = getBrickSpans(selectedType, orientationState);
+
+            // 基礎グリッド比率そのものの寸法でボックスを生成するため、他のレンガと完全に面一で積み上がる
+            const w = spanX * UNIT_X - GAP;
+            const h = spanY * UNIT_Y - GAP;
+            const d = spanZ * UNIT_Z - GAP;
+
+            const geo = new THREE.BoxGeometry(w, h, d);
+            const mat = new THREE.MeshLambertMaterial({
+                color: info.color,
+                transparent: true,
+                opacity: 0.55
+            });
+            previewMesh = new THREE.Mesh(geo, mat);
+
+            // 輪郭線
+            const edges = new THREE.EdgesGeometry(geo);
+            const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xffffff }));
+            previewMesh.add(line);
+
+            // 基準端（支点）を示すマーカー球を追加
+            const anchorGeo = new THREE.SphereGeometry(Math.min(UNIT_X, UNIT_Z) * 0.3, 12, 12);
+            const anchorMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+            const anchorMesh = new THREE.Mesh(anchorGeo, anchorMat);
+            const yaw = orientationState.rot.y;
+            const ax = (yaw === 2) ? w * 0.35 : -w * 0.35;
+            const az = (yaw === 3) ? d * 0.35 : -d * 0.35;
+            anchorMesh.position.set(ax, h * 0.5 + 0.03, az);
+            previewMesh.add(anchorMesh);
+
+            previewMesh.visible = false;
+            scene.add(previewMesh);
+        }
+
+        /**
+         * 座標からグリッド位置と配置座標を計算（橋渡し配置対応）
+         * - 地面やレンガの上面を指した場合：その上に通常配置
+         * - レンガの側面（左右・前後）を指した場合：
+         *   通常ならその側面の隣（同じ高さ）に配置するが、
+         *   指した側のレンガの上面に跨いで（橋渡しして）置ける場合は、そのレンガの上段(gy)へブリッジ配置可能にする
+         */
+        function getPlacementPosition(intersect) {
+            const { spanX, spanY, spanZ } = getBrickSpans(selectedType, orientationState);
+            const normal = intersect.face.normal;
+            const hitObj = intersect.object;
+
+            // 衝突面の法線方向に少し押し出して配置先グリッドを特定
+            const pos = new THREE.Vector3().copy(intersect.point).addScaledVector(normal, 0.05);
+
+            let baseGx = Math.floor(pos.x / UNIT_X);
+            let baseGz = Math.floor(pos.z / UNIT_Z);
+            let gy = Math.max(0, Math.floor(pos.y / UNIT_Y));
+
+            if (normal.y < -0.5) {
+                gy = Math.max(0, gy - (spanY - 1));
+            }
+
+            let gx = baseGx;
+            let gz = baseGz;
+
+            const yaw = orientationState.rot.y;
+            if (yaw === 0 || yaw === 1) {
+                if (spanX > 1 && normal.x < -0.5) gx -= (spanX - 1);
+                if (spanZ > 1 && normal.z < -0.5) gz -= (spanZ - 1);
+            } else if (yaw === 2) {
+                gx = baseGx - (spanX - 1);
+                if (spanZ > 1 && normal.z < -0.5) gz -= (spanZ - 1);
+            } else if (yaw === 3) {
+                gz = baseGz - (spanZ - 1);
+                if (spanX > 1 && normal.x < -0.5) gx -= (spanX - 1);
+            }
+
+            // 【橋渡し配置（ブリッジング）ロジック】
+            // レンガの側面（|normal.x| > 0.5 または |normal.z| > 0.5）を指したとき：
+            // 1. まず側面と同じ高さ(gy)で空きがあるか確認
+            // 2. もし同高さの隣が埋まっている場合や、カーソルが対象レンガの上半分(y割合 > 0.45)を指している場合は、
+            //    対象レンガの上面(topLayer)に跨いで橋渡し配置する座標を優先候補にする
+            if (hitObj && hitObj.name === 'brick' && Math.abs(normal.y) < 0.5) {
+                const hitBrick = bricks.find(b => b.id === hitObj.userData.id);
+                if (hitBrick) {
+                    const hitSpans = getBrickSpans(hitBrick.type, hitBrick.rot);
+                    const bridgeGy = hitBrick.gy + hitSpans.spanY;
+
+                    // 橋渡し位置：指したレンガの端から反対側へ跨ぐようにXまたはZを設定
+                    let bridgeGx = gx;
+                    let bridgeGz = gz;
+                    if (normal.x > 0.5) {
+                        // +X側面を指した -> 左(-X)側にあるこのレンガの上から右へ橋渡し
+                        bridgeGx = hitBrick.gx;
+                    } else if (normal.x < -0.5) {
+                        // -X側面を指した -> 右(+X)側にあるこのレンガの上から左へ橋渡し
+                        bridgeGx = hitBrick.gx + hitSpans.spanX - spanX;
+                    }
+                    if (normal.z > 0.5) {
+                        // +Z側面を指した -> 奥(-Z)側にあるこのレンガの上から手前へ橋渡し
+                        bridgeGz = hitBrick.gz;
+                    } else if (normal.z < -0.5) {
+                        // -Z側面を指した -> 手前(+Z)側にあるこのレンガの上から奥へ橋渡し
+                        bridgeGz = hitBrick.gz + hitSpans.spanZ - spanZ;
+                    }
+
+                    // カーソルがレンガの上半分にあるか、同高さに置けない場合は橋渡し配置を採用
+                    const brickBottomY = hitBrick.gy * UNIT_Y;
+                    const brickHeightY = hitSpans.spanY * UNIT_Y;
+                    const relY = (intersect.point.y - brickBottomY) / brickHeightY;
+                    const canPlaceSameLevel = !checkOverlap(gx, gy, gz, spanX, spanZ, spanY);
+
+                    if ((relY > 0.45 || !canPlaceSameLevel) && !checkOverlap(bridgeGx, bridgeGy, bridgeGz, spanX, spanZ, spanY)) {
+                        gx = bridgeGx;
+                        gy = bridgeGy;
+                        gz = bridgeGz;
+                    }
+                }
+            }
+
+            // グリッド範囲内にクランプ
+            const minX = -buildAreaHalfBricks.x;
+            const maxX = buildAreaHalfBricks.x;
+            const minZ = -buildAreaHalfBricks.z;
+            const maxZ = buildAreaHalfBricks.z;
+
+            gx = Math.max(minX, Math.min(maxX - spanX, gx));
+            gz = Math.max(minZ, Math.min(maxZ - spanZ, gz));
+
+            return { gx, gy, gz, spanX, spanY, spanZ };
+        }
+
+        // レンガ全体が設定された配置可能エリア内に収まっているか判定
+        function isWithinBuildArea(gx, gz, spanX, spanZ) {
+            const minX = -buildAreaHalfBricks.x;
+            const maxX = buildAreaHalfBricks.x;
+            const minZ = -buildAreaHalfBricks.z;
+            const maxZ = buildAreaHalfBricks.z;
+            return gx >= minX && gx + spanX <= maxX && gz >= minZ && gz + spanZ <= maxZ;
+        }
+
+        // 3D空間上の実座標に変換（高さspanYにも対応）
+        function gridToWorld(gx, gy, gz, spanX, spanZ, spanY = 1) {
+            return {
+                x: (gx + spanX * 0.5) * UNIT_X,
+                y: (gy + spanY * 0.5) * UNIT_Y,
+                z: (gz + spanZ * 0.5) * UNIT_Z
+            };
+        }
+
+        // ポインター移動（プレビュー表示）
+        function onPointerMove(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            // Macのトラックパッドタップ時の微細な指ブレを許容するため閾値を10pxに設定
+            if (Math.hypot(event.clientX - mouseDownPos.x, event.clientY - mouseDownPos.y) > 10) {
+                isDragging = true;
+            }
+
+            updateRaycast();
+        }
+
+        function updateRaycast() {
+            raycaster.setFromCamera(mouse, camera);
+
+            // 表示中のレンガと地面を対象にする
+            const targets = [groundPlane, ...brickMeshes.children.filter(m => m.visible)];
+            const intersects = raycaster.intersectObjects(targets, false);
+
+            // ハイライトのリセット
+            brickMeshes.children.forEach(mesh => {
+                if (mesh.userData.originalEmissive !== undefined) {
+                    mesh.material.emissive.setHex(mesh.userData.originalEmissive);
+                }
+            });
+
+            if (intersects.length > 0) {
+                const hit = intersects[0];
+
+                if (currentMode === 'add') {
+                    const { gx, gy, gz, spanX, spanY, spanZ } = getPlacementPosition(hit);
+                    const worldPos = gridToWorld(gx, gy, gz, spanX, spanZ, spanY);
+                    previewMesh.position.set(worldPos.x, worldPos.y, worldPos.z);
+                    
+                    // 重なり＆配置エリア内チェック（下に隙間があっても橋渡しできるように空中配置を許可）
+                    const overlap = checkOverlap(gx, gy, gz, spanX, spanZ, spanY);
+                    const inArea = isWithinBuildArea(gx, gz, spanX, spanZ);
+                    const isInvalid = overlap || !inArea;
+                    previewMesh.material.color.setHex(isInvalid ? 0xef4444 : BRICK_TYPES[selectedType].color);
+                    previewMesh.visible = true;
+                } else if (currentMode === 'delete') {
+                    previewMesh.visible = false;
+                    if (hit.object.name === 'brick') {
+                        hit.object.material.emissive.setHex(0x661111);
+                    }
+                }
+            } else {
+                previewMesh.visible = false;
+            }
+        }
+
+        function onPointerDown(event) {
+            isDragging = false;
+            mouseDownPos = { x: event.clientX, y: event.clientY };
+        }
+
+        function onPointerUp(event) {
+            if (isDragging) return;
+            if (event.pointerType === 'mouse' && event.button !== 0 && event.button !== 2) return;
+
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const targets = [groundPlane, ...brickMeshes.children.filter(m => m.visible)];
+            const intersects = raycaster.intersectObjects(targets, false);
+
+            if (intersects.length > 0) {
+                const hit = intersects[0];
+
+                if (currentMode === 'add') {
+                    const { gx, gy, gz, spanX, spanY, spanZ } = getPlacementPosition(hit);
+                    const topLayer = gy + spanY;
+                    if (!isWithinBuildArea(gx, gz, spanX, spanZ)) {
+                        showToast('配置可能エリア外のため配置できません');
+                    } else if (!checkOverlap(gx, gy, gz, spanX, spanZ, spanY)) {
+                        addBrick(selectedType, gx, gy, gz, normalizeOrientation(orientationState));
+                        if (topLayer > maxLayerFilter) {
+                            maxLayerFilter = topLayer;
+                            document.getElementById('layer-slider').value = maxLayerFilter;
+                            updateLayerVisibility(maxLayerFilter);
+                        }
+                    } else {
+                        showToast('ここには他のレンガと重なるため配置できません');
+                    }
+                } else if (currentMode === 'delete') {
+                    if (hit.object.name === 'brick') {
+                        removeBrick(hit.object.userData.id);
+                    }
+                }
+            }
+        }
+
+        // 3D重なり判定 (AABB: X, Y, Z すべてを考慮)
+        function checkOverlap(gx, gy, gz, spanX, spanZ, spanY = 1) {
+            return bricks.some(b => {
+                const bSpans = getBrickSpans(b.type, b.rot);
+
+                const overlapX = gx < b.gx + bSpans.spanX && gx + spanX > b.gx;
+                const overlapY = gy < b.gy + bSpans.spanY && gy + spanY > b.gy;
+                const overlapZ = gz < b.gz + bSpans.spanZ && gz + spanZ > b.gz;
+                return overlapX && overlapY && overlapZ;
+            });
+        }
+
+        // レンガデータの追加とメッシュ生成
+        function addBrick(type, gx, gy, gz, rot) {
+            const normalizedRot = normalizeOrientation(rot);
+            const id = Date.now() + Math.random();
+            const brickData = { id, type, gx, gy, gz, rot: normalizedRot };
+            bricks.push(brickData);
+            createBrickMesh(brickData);
+            updateStats();
+        }
+
+        function createBrickMesh(data) {
+            const info = BRICK_TYPES[data.type];
+            const { spanX, spanY, spanZ } = getBrickSpans(data.type, data.rot);
+
+            // 基礎グリッド比率（4:1:2、4:2:1、1:2:4等）そのままのボックス寸法で生成
+            const w = spanX * UNIT_X - GAP;
+            const h = spanY * UNIT_Y - GAP;
+            const d = spanZ * UNIT_Z - GAP;
+
+            const geo = new THREE.BoxGeometry(w, h, d);
+            const baseColor = new THREE.Color(info.color);
+            const offset = (Math.sin(data.gx * 12.9898 + data.gz * 78.233 + data.gy * 37.719) * 0.04);
+            baseColor.offsetHSL(0, 0, offset);
+
+            const mat = new THREE.MeshLambertMaterial({ color: baseColor });
+            const mesh = new THREE.Mesh(geo, mat);
+
+            const worldPos = gridToWorld(data.gx, data.gy, data.gz, spanX, spanZ, spanY);
+            mesh.position.set(worldPos.x, worldPos.y, worldPos.z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.name = 'brick';
+            mesh.userData = {
+                id: data.id,
+                gy: data.gy,
+                topLayer: data.gy + spanY,
+                type: data.type,
+                originalEmissive: 0x000000
+            };
+
+            // エッジライン（目地を強調）
+            const edges = new THREE.EdgesGeometry(geo);
+            const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: info.edgeColor, transparent: true, opacity: 0.6 }));
+            mesh.add(line);
+
+            applyTransparencyToMesh(mesh);
+            brickMeshes.add(mesh);
+        }
+
+        // 透過モードの切り替え処理
+        function setTransparencyMode(mode) {
+            transparencyMode = mode;
+
+            document.querySelectorAll('.trans-btn').forEach(btn => {
+                if (btn.dataset.tmode === mode) {
+                    btn.className = 'trans-btn py-1 px-1 rounded text-[10px] font-bold bg-cyan-600 text-white transition';
+                } else {
+                    btn.className = 'trans-btn py-1 px-1 rounded text-[10px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-600 transition';
+                }
+            });
+
+            updateLayerVisibility(maxLayerFilter);
+        }
+
+        // 段数スライダーの挙動モード切替
+        function setLayerFilterMode(mode) {
+            layerFilterMode = mode;
+            document.querySelectorAll('.lmode-btn').forEach(btn => {
+                if (btn.dataset.lmode === mode) {
+                    btn.className = 'lmode-btn py-1 px-1 rounded text-[10px] font-bold bg-amber-600 text-white transition';
+                } else {
+                    btn.className = 'lmode-btn py-1 px-1 rounded text-[10px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-600 transition';
+                }
+            });
+            updateLayerVisibility(maxLayerFilter);
+        }
+
+        // スライダー手動操作時（自動再生中なら停止）
+        function onLayerSliderInput(val) {
+            if (buildAnimTimer) {
+                stopBuildAnimation();
+            }
+            updateLayerVisibility(val);
+        }
+
+        // 1段目から順番に透明→不透明へ切り替える再生機能
+        function toggleBuildAnimation() {
+            if (buildAnimTimer) {
+                stopBuildAnimation();
+                return;
+            }
+
+            const maxActualLayer = bricks.reduce((max, b) => {
+                const sp = getBrickSpans(b.type, b.rot);
+                return Math.max(max, b.gy + sp.spanY);
+            }, 1);
+            if (maxActualLayer <= 0) return;
+
+            if (layerFilterMode === 'hide_above') {
+                setLayerFilterMode('ghost_above');
+            }
+
+            const btn = document.getElementById('play-build-btn');
+            btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+            btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+            btn.textContent = '■ 再生を停止';
+
+            let currentStep = 1;
+            const slider = document.getElementById('layer-slider');
+            slider.value = currentStep;
+            updateLayerVisibility(currentStep);
+
+            buildAnimTimer = setInterval(() => {
+                currentStep++;
+                if (currentStep > maxActualLayer) {
+                    stopBuildAnimation();
+                    showToast('全段の実体化再生が完了しました');
+                    return;
+                }
+                slider.value = currentStep;
+                updateLayerVisibility(currentStep);
+            }, 650);
+        }
+
+        function stopBuildAnimation() {
+            if (buildAnimTimer) {
+                clearInterval(buildAnimTimer);
+                buildAnimTimer = null;
+            }
+            const btn = document.getElementById('play-build-btn');
+            btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+            btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            btn.textContent = '▶ 1段目から順実体化';
+        }
+
+        // 個別のレンガメッシュに透過・表示設定を適用
+        function applyTransparencyToMesh(mesh) {
+            const startLayer = mesh.userData.gy + 1;
+            const topLayer = mesh.userData.topLayer || startLayer;
+            const maxActualLayer = bricks.reduce((max, b) => {
+                const sp = getBrickSpans(b.type, b.rot);
+                return Math.max(max, b.gy + sp.spanY);
+            }, 1);
+            const isAllMode = (maxLayerFilter >= maxActualLayer && layerFilterMode !== 'only_layer');
+
+            if (layerFilterMode === 'hide_above') {
+                mesh.visible = (startLayer <= maxLayerFilter);
+            } else {
+                mesh.visible = true;
+            }
+
+            if (!mesh.visible) return;
+
+            let isLayerGhosted = false;
+            if (!isAllMode) {
+                if (layerFilterMode === 'ghost_above' && startLayer > maxLayerFilter) {
+                    isLayerGhosted = true;
+                } else if (layerFilterMode === 'only_layer' && (maxLayerFilter < startLayer || maxLayerFilter > topLayer)) {
+                    isLayerGhosted = true;
+                }
+            }
+
+            const isRed = mesh.userData.type && mesh.userData.type.startsWith('red_');
+            let isTransparent = false;
+            let opacity = 1.0;
+
+            if (isLayerGhosted) {
+                isTransparent = true;
+                opacity = 0.14;
+            } else if (transparencyMode === 'all') {
+                isTransparent = true;
+                opacity = 0.25;
+            } else if (transparencyMode === 'outer' && isRed) {
+                isTransparent = true;
+                opacity = 0.2;
+            }
+
+            mesh.material.transparent = isTransparent;
+            mesh.material.opacity = opacity;
+            mesh.material.depthWrite = !isTransparent;
+            mesh.castShadow = !isTransparent;
+            mesh.material.needsUpdate = true;
+
+            if (mesh.children.length > 0) {
+                mesh.children[0].material.opacity = isLayerGhosted ? 0.22 : (isTransparent ? 0.35 : 0.6);
+            }
+        }
+
+        // レンガ削除
+        function removeBrick(id) {
+            bricks = bricks.filter(b => b.id !== id);
+            const mesh = brickMeshes.children.find(m => m.userData.id === id);
+            if (mesh) {
+                brickMeshes.remove(mesh);
+                mesh.geometry.dispose();
+                mesh.material.dispose();
+            }
+            updateStats();
+        }
+
+        // UIコントロール関数群
+        function setMode(mode, notify = false) {
+            currentMode = mode;
+            const btnAdd = document.getElementById('mode-add');
+            const btnDel = document.getElementById('mode-delete');
+
+            if (mode === 'add') {
+                btnAdd.className = 'py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-amber-600 text-white shadow transition';
+                btnDel.className = 'py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-slate-700 text-slate-300 hover:bg-slate-600 transition';
+                if (notify) showToast('配置モード (A) に切り替えました');
+            } else {
+                btnDel.className = 'py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-red-600 text-white shadow transition';
+                btnAdd.className = 'py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-slate-700 text-slate-300 hover:bg-slate-600 transition';
+                previewMesh.visible = false;
+                if (notify) showToast('削除モード (D) に切り替えました');
+            }
+            updateRaycast();
+        }
+
+        function selectBrickType(type) {
+            selectedType = type;
+            setMode('add');
+
+            document.querySelectorAll('.brick-btn').forEach(btn => {
+                if (btn.dataset.type === type) {
+                    btn.classList.remove('border-transparent', 'bg-slate-700/60');
+                    btn.classList.add('border-amber-500', 'bg-slate-700');
+                } else {
+                    btn.classList.add('border-transparent', 'bg-slate-700/60');
+                    btn.classList.remove('border-amber-500', 'bg-slate-700');
+                }
+            });
+
+            updateRotationLabels();
+            createPreviewMesh();
+        }
+
+        // 仮想X・Y・Z軸で90°回転（基礎グリッド比率を維持したまま該当2軸のスパンを入れ替え）
+        function rotateVirtualAxis(axis) {
+            if (!['x', 'y', 'z'].includes(axis)) return;
+            const [ax, ay, az] = orientationState.axes;
+
+            if (axis === 'x') {
+                // X軸回転: YとZを入れ替え（例: 4:1:2 ⇄ 4:2:1）
+                orientationState.axes = [ax, az, ay];
+                orientationState.rot.x = (orientationState.rot.x + 1) % 4;
+            } else if (axis === 'y') {
+                // Y軸回転: XとZを入れ替え（例: 4:1:2 ⇄ 2:1:4）
+                orientationState.axes = [az, ay, ax];
+                orientationState.rot.y = (orientationState.rot.y + 1) % 4;
+            } else if (axis === 'z') {
+                // Z軸回転: XとYを入れ替え（例: 4:1:2 ⇄ 1:4:2、2:1:4 ⇄ 1:2:4）
+                orientationState.axes = [ay, ax, az];
+                orientationState.rot.z = (orientationState.rot.z + 1) % 4;
+            }
+
+            updateRotationLabels();
+            createPreviewMesh();
+            updateRaycast();
+        }
+
+        function resetRotation() {
+            orientationState = {
+                axes: ['l', 'h', 'w'],
+                rot: { x: 0, y: 0, z: 0 }
+            };
+            updateRotationLabels();
+            createPreviewMesh();
+            updateRaycast();
+            showToast('回転状態を 0° (4:1:2) にリセットしました');
+        }
+
+        function updateRotationLabels() {
+            const { spanX, spanY, spanZ } = getBrickSpans(selectedType, orientationState);
+            const badge = document.getElementById('ratio-badge');
+            if (badge) {
+                badge.textContent = `比率 ${spanX}:${spanY}:${spanZ}`;
+            }
+            const rx = document.getElementById('rot-x-label');
+            const ry = document.getElementById('rot-y-label');
+            const rz = document.getElementById('rot-z-label');
+            if (rx) rx.textContent = `X:${orientationState.rot.x * 90}°`;
+            if (ry) ry.textContent = `Y:${orientationState.rot.y * 90}°`;
+            if (rz) rz.textContent = `Z:${orientationState.rot.z * 90}°`;
+        }
+
+        function onKeyDown(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            const key = e.key.toLowerCase();
+            if (key === 'a') {
+                setMode('add', true);
+            } else if (key === 'd') {
+                setMode('delete', true);
+            } else if (key === 'x') {
+                rotateVirtualAxis('x');
+            } else if (key === 'r' || key === 'y') {
+                rotateVirtualAxis('y');
+            } else if (key === 'z') {
+                rotateVirtualAxis('z');
+            } else if (key === '0') {
+                resetRotation();
+            } else if (key === 't') {
+                const order = ['opaque', 'outer', 'all'];
+                const next = order[(order.indexOf(transparencyMode) + 1) % order.length];
+                setTransparencyMode(next);
+            }
+        }
+
+        // 段数スライダー処理
+        function updateLayerVisibility(val) {
+            maxLayerFilter = parseInt(val, 10);
+            const maxActualLayer = bricks.reduce((max, b) => {
+                const sp = getBrickSpans(b.type, b.rot);
+                return Math.max(max, b.gy + sp.spanY);
+            }, 1);
+            
+            const label = document.getElementById('layer-display');
+            if (layerFilterMode === 'only_layer') {
+                label.textContent = `${maxLayerFilter}段目のみ実体表示`;
+            } else if (maxLayerFilter >= maxActualLayer) {
+                label.textContent = `全段表示 (${maxActualLayer}段)`;
+            } else if (layerFilterMode === 'ghost_above') {
+                label.textContent = `${maxLayerFilter}段目まで実体（上段透過）`;
+            } else {
+                label.textContent = `${maxLayerFilter}段目まで表示`;
+            }
+
+            brickMeshes.children.forEach(mesh => {
+                applyTransparencyToMesh(mesh);
+            });
+        }
+
+        // 必要資材の集計更新
+        function updateStats() {
+            let counts = {
+                fire_full: 0, fire_half: 0, fire_yokan: 0,
+                red_full: 0, red_half: 0, red_yokan: 0
+            };
+            let totalEquivalent = 0;
+
+            bricks.forEach(b => {
+                if (counts[b.type] !== undefined) {
+                    counts[b.type]++;
+                    totalEquivalent += BRICK_TYPES[b.type].weight;
+                }
+            });
+
+            document.getElementById('count-fire-full').textContent = `${counts.fire_full} 個`;
+            document.getElementById('count-fire-half').textContent = `${counts.fire_half} 個`;
+            document.getElementById('count-fire-yokan').textContent = `${counts.fire_yokan} 個`;
+            document.getElementById('count-red-full').textContent = `${counts.red_full} 個`;
+            document.getElementById('count-red-half').textContent = `${counts.red_half} 個`;
+            document.getElementById('count-red-yokan').textContent = `${counts.red_yokan} 個`;
+            document.getElementById('count-total').textContent = `${totalEquivalent.toFixed(1)} 丁`;
+            const compactTotal = document.getElementById('count-total-compact');
+            if (compactTotal) compactTotal.textContent = `${totalEquivalent.toFixed(1)}丁`;
+
+            const maxActualLayer = Math.max(10, bricks.reduce((max, b) => {
+                const sp = getBrickSpans(b.type, b.rot);
+                return Math.max(max, b.gy + sp.spanY);
+            }, 1) + 2);
+            const slider = document.getElementById('layer-slider');
+            slider.max = maxActualLayer;
+            updateLayerVisibility(slider.value);
+        }
+
+        // ポップアップモーダル制御（集計・操作ガイド）
+        function openStatsModal() {
+            const m = document.getElementById('stats-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeStatsModal() {
+            const m = document.getElementById('stats-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function openHelpModal() {
+            const m = document.getElementById('help-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeHelpModal() {
+            const m = document.getElementById('help-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        // すべてクリア
+        function clearAll(silent = false) {
+            bricks = [];
+            while (brickMeshes.children.length > 0) {
+                const m = brickMeshes.children[0];
+                brickMeshes.remove(m);
+            }
+            updateStats();
+            if (!silent) showToast('すべてのレンガをクリアしました');
+        }
+
+        // サンプルプリセットの読み込み
+        function loadPreset(presetName) {
+            clearAll(true);
+            const rot0 = { axes: ['l', 'h', 'w'], rot: { x: 0, y: 0, z: 0 } };
+            const rotY90 = { axes: ['w', 'h', 'l'], rot: { x: 0, y: 1, z: 0 } };
+
+            if (presetName === 'rocket') {
+                // 1段目: ベースプレート
+                for (let x = -4; x <= 4; x += 4) {
+                    for (let z = -4; z <= 2; z += 2) {
+                        addBrick('fire_full', x, 0, z, rot0);
+                    }
+                }
+                // 2〜4段目: J字型燃焼室とヒートライザー下部
+                for (let y = 1; y <= 3; y++) {
+                    addBrick('fire_full', -2, y, -4, rot0);
+                    addBrick('fire_full', -2, y, 0, rot0);
+                    addBrick('fire_half', -4, y, -2, rot0);
+                    addBrick('fire_half', 2, y, -2, rot0);
+
+                    if (y >= 2) {
+                        addBrick('fire_full', -2, y, 2, rot0);
+                    }
+                }
+                // 5〜8段目: ヒートライザー上昇部（赤レンガの外装カバー付き）
+                for (let y = 4; y <= 7; y++) {
+                    addBrick('fire_full', -2, y, -4, rot0);
+                    addBrick('fire_full', -2, y, 0, rot0);
+                    addBrick('fire_half', -4, y, -2, rot0);
+                    addBrick('fire_half', 2, y, -2, rot0);
+
+                    addBrick('red_full', -4, y, -6, rot0);
+                    addBrick('red_full', 0, y, -6, rot0);
+                    addBrick('red_full', -6, y, -4, rotY90);
+                    addBrick('red_full', -6, y, 0, rotY90);
+                    addBrick('red_full', 4, y, -4, rotY90);
+                    addBrick('red_full', 4, y, 0, rotY90);
+                }
+                showToast('「ロケットストーブ風」テンプレートを読み込みました');
+
+            } else if (presetName === 'masonry') {
+                for (let y = 0; y < 7; y++) {
+                    const isEven = y % 2 === 0;
+                    if (isEven) {
+                        addBrick('red_full', -6, y, -6, rot0);
+                        addBrick('red_full', -2, y, -6, rot0);
+                        addBrick('red_full', 2, y, -6, rot0);
+
+                        addBrick('red_full', -6, y, 4, rot0);
+                        addBrick('red_full', 2, y, 4, rot0);
+                        if (y > 2) addBrick('red_full', -2, y, 4, rot0);
+
+                        addBrick('red_full', -6, y, -4, rotY90);
+                        addBrick('red_full', -6, y, 0, rotY90);
+                        addBrick('red_full', 4, y, -4, rotY90);
+                        addBrick('red_full', 4, y, 0, rotY90);
+                    } else {
+                        addBrick('red_half', -6, y, -6, rot0);
+                        addBrick('red_full', -4, y, -6, rot0);
+                        addBrick('red_full', 0, y, -6, rot0);
+                        addBrick('red_half', 4, y, -6, rot0);
+
+                        addBrick('red_half', -6, y, 4, rot0);
+                        addBrick('red_half', 4, y, 4, rot0);
+                        if (y > 2) {
+                            addBrick('red_full', -4, y, 4, rot0);
+                            addBrick('red_full', 0, y, 4, rot0);
+                        }
+
+                        addBrick('red_full', -6, y, -4, rotY90);
+                        addBrick('red_full', -6, y, 0, rotY90);
+                        addBrick('red_full', 4, y, -4, rotY90);
+                        addBrick('red_full', 4, y, 0, rotY90);
+                    }
+
+                    if (y >= 1 && y <= 5) {
+                        addBrick('fire_full', -2, y, -2, rot0);
+                        addBrick('fire_half', -2, y, 0, rot0);
+                        addBrick('fire_half', 0, y, 0, rot0);
+                    }
+                }
+                showToast('「二重構造蓄熱炉」テンプレートを読み込みました');
+            }
+
+            const maxL = bricks.reduce((max, b) => Math.max(max, b.gy + 1), 1);
+            const slider = document.getElementById('layer-slider');
+            slider.max = maxL + 2;
+            slider.value = maxL;
+            updateLayerVisibility(maxL);
+        }
+
+        // JSONデータ出力（クリップボードコピー）
+        function exportData() {
+            const payload = {
+                dim: brickDim,
+                bricks: bricks
+            };
+            const jsonStr = JSON.stringify(payload, null, 2);
+            const textarea = document.createElement('textarea');
+            textarea.value = jsonStr;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast(`設計データ (${bricks.length}個) をクリップボードにコピーしました！`);
+        }
+
+        // JSONインポートモーダルの開閉
+        function openImportModal() {
+            document.getElementById('import-textarea').value = '';
+            const modal = document.getElementById('import-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('import-textarea').focus(), 50);
+        }
+
+        function closeImportModal() {
+            const modal = document.getElementById('import-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // JSONデータの読み込み実行
+        function importData() {
+            const raw = document.getElementById('import-textarea').value.trim();
+            if (!raw) {
+                showToast('JSONデータを貼り付けてください');
+                return;
+            }
+
+            try {
+                const parsed = JSON.parse(raw);
+                const loadedBricks = Array.isArray(parsed) ? parsed : parsed.bricks;
+
+                if (!Array.isArray(loadedBricks)) {
+                    throw new Error('Invalid brick array');
+                }
+
+                if (parsed.dim && parsed.dim.l && parsed.dim.w && parsed.dim.h) {
+                    setBaseDimensions(parsed.dim.l, parsed.dim.w, parsed.dim.h);
+                }
+
+                clearAll(true);
+
+                let validCount = 0;
+                loadedBricks.forEach(b => {
+                    if (b && BRICK_TYPES[b.type] && typeof b.gx === 'number' && typeof b.gy === 'number' && typeof b.gz === 'number') {
+                        addBrick(b.type, b.gx, b.gy, b.gz, b.rot !== undefined ? b.rot : { pose: 'flat', yaw: 0 });
+                        validCount++;
+                    }
+                });
+
+                const maxL = bricks.reduce((max, b) => {
+                    const sp = getBrickSpans(b.type, b.rot);
+                    return Math.max(max, b.gy + sp.spanY);
+                }, 1);
+                const slider = document.getElementById('layer-slider');
+                slider.max = Math.max(10, maxL + 2);
+                slider.value = maxL;
+                updateLayerVisibility(maxL);
+
+                closeImportModal();
+                showToast(`設計データ (${validCount}個) を読み込みました！`);
+            } catch (e) {
+                showToast('JSONの形式が正しくありません。内容を確認してください');
+            }
+        }
+
+        // カメラリセット
+        function resetCamera() {
+            camera.position.set(12, 12, 14);
+            controls.target.set(0, 2, 0);
+            controls.update();
+        }
+
+        // トースト通知表示
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2800);
+        }
+
+        // リサイズ対応
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // アニメーションループ
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+    </script>
+</body>
+</html>
