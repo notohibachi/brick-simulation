@@ -89,7 +89,7 @@
                     </svg>
                     蓄熱ストーブ設計
                 </h1>
-                <span class="text-[10px] text-slate-400 font-mono" id="header-dim-label">230×114×65mm</span>
+                <span class="text-[10px] text-slate-400 font-mono" id="header-dim-label">230×115×57.5mm</span>
             </div>
             <button onclick="openHelpModal()" class="text-[11px] bg-slate-700 hover:bg-slate-600 text-cyan-300 px-2 py-1 rounded font-semibold transition flex items-center gap-1">
                 <span>?</span> 操作ガイド
@@ -140,18 +140,18 @@
                 <!-- 仮想3軸回転コントロール（基礎グリッド比率を維持したままX/Y/Zスパンを回転） -->
                 <div class="bg-slate-700/50 p-2 rounded-lg space-y-1.5 relative">
                     <div class="flex items-center justify-between text-[11px]">
-                        <span class="font-bold text-amber-300">仮想3軸回転 (比率維持)</span>
+                        <span class="font-bold text-amber-300">仮想3軸回転 (Y:45°刻み)</span>
                         <div class="flex items-center gap-1.5 font-mono text-[10px] text-cyan-300">
                             <span id="ratio-badge" class="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-600">比率 4:1:2</span>
                             <div class="info-wrap relative">
                                 <button type="button" onclick="this.parentElement.classList.toggle('open')" class="w-4 h-4 rounded-full bg-slate-600 text-[10px] text-cyan-300 font-bold">i</button>
                                 <div class="info-popover fixed md:absolute left-4 md:left-auto right-4 md:right-0 top-16 md:top-6 w-72 bg-slate-900 border border-cyan-500/60 rounded-lg p-2.5 text-[11px] text-slate-200 shadow-2xl z-40 space-y-1">
                                     <div class="font-bold text-cyan-300">仮想3軸回転＆ショートカット</div>
-                                    <div>Lの1/4 × Wの1/2 × H を基礎グリッドとして、現在の縦横高さ比率(X:Y:Z)を保ったまま各軸で90°回転させます。</div>
+                                    <div>Lの1/4 × Wの1/2 × H を基礎グリッドとして比率を保ったまま回転します。Y回転は45°ずつ斜め配置が可能です。</div>
                                     <div>• <span class="font-mono text-amber-300">[X]</span>: X軸仮想回転（YとZの比率を入替）</div>
-                                    <div>• <span class="font-mono text-amber-300">[R] / [Y]</span>: Y軸仮想回転（XとZの比率を入替）</div>
+                                    <div>• <span class="font-mono text-amber-300">[R] / [Y]</span>: Y軸回転（45°刻み・斜め配置対応）</div>
                                     <div>• <span class="font-mono text-amber-300">[Z]</span>: Z軸仮想回転（XとYの比率を入替）</div>
-                                    <div>• <span class="font-mono text-amber-300">[0]</span>: 初期状態 (4:1:2) にリセット</div>
+                                    <div>• <span class="font-mono text-amber-300">[0]</span>: 初期状態 (0° / 4:1:2) にリセット</div>
                                 </div>
                             </div>
                         </div>
@@ -196,8 +196,7 @@
 
                 <!-- テンプレート＆データ入出力 -->
                 <div class="grid grid-cols-5 gap-1">
-                    <button onclick="loadPreset('rocket')" class="col-span-2 py-1.5 px-1.5 bg-slate-700 hover:bg-slate-600 rounded text-[10px] font-semibold transition truncate">ロケット風</button>
-                    <button onclick="loadPreset('masonry')" class="col-span-2 py-1.5 px-1.5 bg-slate-700 hover:bg-slate-600 rounded text-[10px] font-semibold transition truncate">二重蓄熱炉</button>
+                    <button onclick="loadPreset('heatbench')" class="col-span-4 py-1.5 px-1.5 bg-slate-700 hover:bg-slate-600 rounded text-[10px] font-semibold transition truncate">ヒートベンチ</button>
                     <button onclick="clearAll()" class="py-1.5 px-1 bg-red-900/70 hover:bg-red-800 text-red-200 rounded text-[10px] font-semibold transition">クリア</button>
                     <button onclick="exportData()" class="col-span-2 py-1 bg-slate-700/80 hover:bg-slate-600 rounded text-[10px] font-medium transition">JSON保存</button>
                     <button onclick="openImportModal()" class="col-span-3 py-1 bg-slate-700/80 hover:bg-slate-600 rounded text-[10px] font-medium transition">JSON読込</button>
@@ -211,6 +210,7 @@
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-bold text-slate-300">基準レンガ (mm)</span>
                         <div class="flex gap-1">
+                            <button onclick="setBaseDimensions(230, 115, 57.5)" class="text-[10px] bg-slate-700 hover:bg-slate-600 px-2 py-0.5 rounded text-slate-200 font-medium">標準(4:2:1)</button>
                             <button onclick="setBaseDimensions(230, 114, 65)" class="text-[10px] bg-slate-700 hover:bg-slate-600 px-2 py-0.5 rounded text-slate-200 font-medium">JIS並</button>
                             <button onclick="setBaseDimensions(210, 100, 60)" class="text-[10px] bg-slate-700 hover:bg-slate-600 px-2 py-0.5 rounded text-slate-200 font-medium">赤並</button>
                         </div>
@@ -218,15 +218,15 @@
                     <div class="grid grid-cols-3 gap-1.5">
                         <div class="flex items-center bg-slate-800 border border-slate-600 rounded px-1.5 py-0.5">
                             <span class="text-[10px] text-slate-400 mr-1">L</span>
-                            <input type="number" id="dim-l" value="230" min="50" max="500" step="1" onchange="updateBrickDimensions()" class="w-full bg-transparent text-[11px] font-mono text-white focus:outline-none">
+                            <input type="number" id="dim-l" value="230" min="50" max="500" step="0.5" onchange="updateBrickDimensions()" class="w-full bg-transparent text-[11px] font-mono text-white focus:outline-none">
                         </div>
                         <div class="flex items-center bg-slate-800 border border-slate-600 rounded px-1.5 py-0.5">
                             <span class="text-[10px] text-slate-400 mr-1">W</span>
-                            <input type="number" id="dim-w" value="114" min="30" max="300" step="1" onchange="updateBrickDimensions()" class="w-full bg-transparent text-[11px] font-mono text-white focus:outline-none">
+                            <input type="number" id="dim-w" value="115" min="30" max="300" step="0.5" onchange="updateBrickDimensions()" class="w-full bg-transparent text-[11px] font-mono text-white focus:outline-none">
                         </div>
                         <div class="flex items-center bg-slate-800 border border-slate-600 rounded px-1.5 py-0.5">
                             <span class="text-[10px] text-slate-400 mr-1">H</span>
-                            <input type="number" id="dim-h" value="65" min="20" max="200" step="1" onchange="updateBrickDimensions()" class="w-full bg-transparent text-[11px] font-mono text-white focus:outline-none">
+                            <input type="number" id="dim-h" value="57.5" min="20" max="200" step="0.5" onchange="updateBrickDimensions()" class="w-full bg-transparent text-[11px] font-mono text-white focus:outline-none">
                         </div>
                     </div>
                 </div>
@@ -316,7 +316,14 @@
         <div class="absolute top-4 left-4 pointer-events-none bg-slate-900/75 backdrop-blur-sm border border-slate-700/80 px-3.5 py-2.5 rounded-xl text-xs text-slate-300 space-y-1 shadow-lg">
             <div class="font-bold text-white mb-1">マウス・タッチ操作ガイド</div>
             <div>🖱️ <span class="text-amber-400 font-semibold">左クリック:</span> レンガを配置 / 削除</div>
-        // カメラリセットボタン
+            <div>🔄 <span class="text-amber-400 font-semibold">左ドラッグ:</span> 視点の回転</div>
+            <div>✋ <span class="text-amber-400 font-semibold">右ドラッグ (2本指):</span> 視点の平行移動</div>
+            <div>🔍 <span class="text-amber-400 font-semibold">ホイール (ピンチ):</span> ズームイン・アウト</div>
+            <div>⌨️ <span class="text-amber-400 font-semibold">[X] / [R] / [Z]:</span> X・Y(45°)・Z仮想回転</div>
+            <div>👁️ <span class="text-cyan-400 font-semibold">[T] キー:</span> 透過モードの切り替え</div>
+        </div>
+
+        <!-- カメラリセットボタン -->
         <button onclick="resetCamera()" class="absolute bottom-4 right-4 bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-600 px-3 py-2 rounded-lg text-xs font-semibold shadow-lg flex items-center gap-1.5 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
             視点をリセット
@@ -348,10 +355,10 @@
          * - 'edge' (横立て/小端):  baseX=L, baseY=W, baseZ=H  -> 並型 4:2:1 (Y回転で 1:2:4)
          * - 'upright' (縦置き/立): baseX=H, baseY=W, baseZ=L  -> 並型 1:2:4 (Y回転で 4:2:1)
          */
-        let brickDim = { l: 230, w: 114, h: 65 }; // デフォルト寸法: JIS並 (mm)
-        let UNIT_X = 0.5;   // 基礎グリッドX単位 (L/4 または W/2)
-        let UNIT_Z = 0.5;   // 基礎グリッドZ単位 (L/4 または W/2)
-        let UNIT_Y = 0.565; // 基礎グリッドY単位 (H)
+        let brickDim = { l: 230, w: 115, h: 57.5 }; // デフォルト寸法: 4:2:1 完全比率 (mm)
+        let UNIT_X = 0.5;   // 基礎グリッドX単位 (L/4 = W/2 = 57.5mm)
+        let UNIT_Z = 0.5;   // 基礎グリッドZ単位 (L/4 = W/2 = 57.5mm)
+        let UNIT_Y = 0.5;   // 基礎グリッドY単位 (H = 57.5mm)
         const GAP = 0.025;  // 目地（モルタル）の隙間表現
 
         // レンガの種類定義 (lUnits: 長さ基礎単位=4, wUnits: 幅基礎単位=2, hUnits: 厚み基礎単位=1)
@@ -369,7 +376,7 @@
         let selectedType = 'fire_full';
         // 仮想3軸回転状態:
         // - axes: 現在のX, Y, Zに割り当てられているローカル軸 ('l' | 'h' | 'w')
-        // - rot:  各軸の累積90°回転ステップ (0..3)
+        // - rot:  x, z は90°単位(0..3)、y は45°単位(0..7: 0=0°, 1=45°, 2=90°, ...)
         let orientationState = {
             axes: ['l', 'h', 'w'],
             rot: { x: 0, y: 0, z: 0 }
@@ -394,23 +401,25 @@
         window.onload = function() {
             calculateUnitsFromDim();
             initThree();
-            loadPreset('rocket'); // 初期サンプルとしてロケットストーブ風をロード
+            loadPreset('heatbench'); // 初期サンプルとしてヒートベンチをロード
             animate();
         };
 
-        // 寸法(mm)から基礎グリッドユニット比率を計算
+        // 寸法(mm)から3Dユニット比率を計算
         function calculateUnitsFromDim() {
-            // 基準幅 114mm (JIS並) を 1.0 (基礎グリッド2個分 = 0.5 × 2) としてスケーリング
-            const scale = 1.0 / 114;
+            // 基準幅 115mm を 1.0 (基礎グリッド2個分 = 0.5 × 2) としてスケーリング
+            const scale = 1.0 / 115;
             UNIT_X = (brickDim.w / 2) * scale;
             UNIT_Z = (brickDim.w / 2) * scale;
             UNIT_Y = brickDim.h * scale;
 
-            // 長さ(L)と幅(W)の比率を並型レンガ(lUnits=4)に反映
-            const lengthSubUnits = Math.max(1, Math.round(brickDim.l / (brickDim.w / 2)));
+            // 長さ(L)と幅(W)の比率をレンガ定義に反映（230×115×57.5時は厳密に 4:2:1）
+            const lengthSubUnits = (brickDim.l / (brickDim.w / 2));
             BRICK_TYPES.fire_full.lUnits = lengthSubUnits;
+            BRICK_TYPES.fire_half.lUnits = lengthSubUnits / 2;
             BRICK_TYPES.fire_yokan.lUnits = lengthSubUnits;
             BRICK_TYPES.red_full.lUnits = lengthSubUnits;
+            BRICK_TYPES.red_half.lUnits = lengthSubUnits / 2;
             BRICK_TYPES.red_yokan.lUnits = lengthSubUnits;
 
             // UI表示の更新
@@ -422,139 +431,32 @@
             updateRotationLabels();
         }
 
-        // プリセット寸法ボタン
-        function setBaseDimensions(l, w, h) {
-            document.getElementById('dim-l').value = l;
-            document.getElementById('dim-w').value = w;
-            document.getElementById('dim-h').value = h;
-            updateBrickDimensions();
-        }
-
-        // 寸法変更時の再構築処理
-        function updateBrickDimensions() {
-            const l = Math.max(50, Math.min(500, parseInt(document.getElementById('dim-l').value, 10) || 230));
-            const w = Math.max(30, Math.min(300, parseInt(document.getElementById('dim-w').value, 10) || 114));
-            const h = Math.max(20, Math.min(200, parseInt(document.getElementById('dim-h').value, 10) || 65));
-
-            brickDim = { l, w, h };
-            calculateUnitsFromDim();
-
-            // グリッドと既存レンガメッシュを再生成
-            rebuildGrid();
-            rebuildAllBricks();
-            createPreviewMesh();
-            showToast(`基準サイズを ${l}×${w}×${h}mm に変更しました`);
-        }
-
-        // 配置可能エリア（半丁数）の更新
-        function setBuildArea(x, z) {
-            document.getElementById('area-x').value = x;
-            document.getElementById('area-z').value = z;
-            updateBuildArea();
-        }
-
-        function updateBuildArea() {
-            const x = Math.max(4, Math.min(64, parseInt(document.getElementById('area-x').value, 10) || 16));
-            const z = Math.max(4, Math.min(64, parseInt(document.getElementById('area-z').value, 10) || 16));
-            buildAreaHalfBricks = { x, z };
-            rebuildGrid();
-            updateRaycast();
-            showToast(`配置エリアを ${x}×${z} マスに変更しました`);
-        }
-
-        function initThree() {
-            const container = document.getElementById('canvas-container');
-
-            // シーン作成
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x0f172a);
-            scene.fog = new THREE.Fog(0x0f172a, 25, 60);
-
-            // カメラ作成
-            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
-            camera.position.set(12, 12, 14);
-
-            // レンダラー作成
-            renderer = new THREE.WebGLRenderer({ antialias: true });
-            renderer.setSize(container.clientWidth, container.clientHeight);
-            renderer.setPixelRatio(window.devicePixelRatio);
-            renderer.shadowMap.enabled = true;
-            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            container.appendChild(renderer.domElement);
-
-            // カメラコントロール (OrbitControls)
-            controls = new THREE.OrbitControls(camera, renderer.domElement);
-            controls.enableDamping = true;
-            controls.dampingFactor = 0.08;
-            controls.maxPolarAngle = Math.PI / 2 - 0.02;
-            controls.target.set(0, 2, 0);
-
-            // ライティング
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
-            scene.add(ambientLight);
-
-            const dirLight = new THREE.DirectionalLight(0xfff5e6, 0.8);
-            dirLight.position.set(15, 25, 15);
-            dirLight.castShadow = true;
-            dirLight.shadow.mapSize.width = 2048;
-            dirLight.shadow.mapSize.height = 2048;
-            dirLight.shadow.camera.near = 0.5;
-            dirLight.shadow.camera.far = 50;
-            const d = 15;
-            dirLight.shadow.camera.left = -d;
-            dirLight.shadow.camera.right = d;
-            dirLight.shadow.camera.top = d;
-            dirLight.shadow.camera.bottom = -d;
-            scene.add(dirLight);
-
-            // 地面グリッド構築
-            rebuildGrid();
-
-            // レンガグループをシーンに追加
-            scene.add(brickMeshes);
-
-            // 配置プレビュー用メッシュ作成
-            createPreviewMesh();
-
-            // レイキャスター
-            raycaster = new THREE.Raycaster();
-            mouse = new THREE.Vector2();
-
-            // イベントリスナー登録
-            const domElem = renderer.domElement;
-            domElem.addEventListener('pointermove', onPointerMove);
-            domElem.addEventListener('pointerdown', onPointerDown);
-            domElem.addEventListener('pointerup', onPointerUp);
-            domElem.addEventListener('contextmenu', (e) => e.preventDefault());
-            window.addEventListener('keydown', onKeyDown);
-            window.addEventListener('resize', onWindowResize);
-        }
-
-        // 仮想3軸回転状態を正規化（旧形式やpose形式とも完全互換）
+        // 仮想3軸回転状態を正規化（Y軸は45°刻み 0..7、X/Z軸は90°刻み 0..3）
         function normalizeOrientation(rotOrObj) {
             const validAxes = ['l', 'h', 'w'];
             if (typeof rotOrObj === 'object' && rotOrObj !== null) {
                 if (Array.isArray(rotOrObj.axes) && rotOrObj.axes.length === 3 &&
                     rotOrObj.axes.every(a => validAxes.includes(a))) {
                     const r = rotOrObj.rot || {};
+                    const yStep = (((r.y || 0) % 8) + 8) % 8;
                     return {
                         axes: [...rotOrObj.axes],
                         rot: {
                             x: ((r.x || 0) % 4 + 4) % 4,
-                            y: ((r.y || 0) % 4 + 4) % 4,
+                            y: yStep,
                             z: ((r.z || 0) % 4 + 4) % 4
                         }
                     };
                 }
                 if (rotOrObj.pose) {
-                    const yaw = ((rotOrObj.yaw || 0) % 4 + 4) % 4;
+                    const yaw90 = ((rotOrObj.yaw || 0) % 4 + 4) % 4;
                     let axes = ['l', 'h', 'w'];
                     if (rotOrObj.pose === 'edge') axes = ['l', 'w', 'h'];
                     else if (rotOrObj.pose === 'upright') axes = ['h', 'w', 'l'];
-                    if (yaw % 2 === 1) axes = [axes[2], axes[1], axes[0]];
-                    return { axes, rot: { x: 0, y: yaw, z: 0 } };
+                    if (yaw90 % 2 === 1) axes = [axes[2], axes[1], axes[0]];
+                    return { axes, rot: { x: 0, y: yaw90 * 2, z: 0 } };
                 }
-                // 旧 {x, y, z} 形式
+                // 旧 {x, y, z} 形式（yが90°刻みだった時代のデータ互換）
                 const rx = ((rotOrObj.x || 0) % 4 + 4) % 4;
                 const ry = ((rotOrObj.y || 0) % 4 + 4) % 4;
                 const rz = ((rotOrObj.z || 0) % 4 + 4) % 4;
@@ -562,37 +464,104 @@
                 if (rx % 2 === 1) axes = [axes[0], axes[2], axes[1]];
                 if (ry % 2 === 1) axes = [axes[2], axes[1], axes[0]];
                 if (rz % 2 === 1) axes = [axes[1], axes[0], axes[2]];
-                return { axes, rot: { x: rx, y: ry, z: rz } };
+                return { axes, rot: { x: rx, y: ry * 2, z: rz } };
             }
-            const yaw = ((rotOrObj || 0) % 4 + 4) % 4;
-            const axes = (yaw % 2 === 1) ? ['w', 'h', 'l'] : ['l', 'h', 'w'];
-            return { axes, rot: { x: 0, y: yaw, z: 0 } };
+            const yaw90 = ((rotOrObj || 0) % 4 + 4) % 4;
+            const axes = (yaw90 % 2 === 1) ? ['w', 'h', 'l'] : ['l', 'h', 'w'];
+            return { axes, rot: { x: 0, y: yaw90 * 2, z: 0 } };
         }
 
         /**
-         * 基礎グリッド比率を維持した仮想X・Y・Z回転の占有スパン (spanX, spanY, spanZ) を計算
-         * 基礎グリッド1単位 = L/4 × W/2 × H (並型レンガの8分の1サイズ)
+         * 基礎グリッド比率を維持した仮想X・Y・Z回転の占有スパンと45°回転情報を計算
          */
         function getBrickSpans(type, rotOrObj) {
             const info = BRICK_TYPES[type];
             const ori = normalizeOrientation(rotOrObj);
             const unitMap = {
-                l: info.lUnits, // 並型=4, 半丁=2, ようかん=4
-                h: info.hUnits, // 1
-                w: info.wUnits  // 並型=2, 半丁=2, ようかん=1
+                l: info.lUnits,
+                h: info.hUnits,
+                w: info.wUnits
             };
 
-            const spanX = unitMap[ori.axes[0]];
+            const baseSpanX = unitMap[ori.axes[0]];
             const spanY = unitMap[ori.axes[1]];
-            const spanZ = unitMap[ori.axes[2]];
+            const baseSpanZ = unitMap[ori.axes[2]];
 
-            return { spanX, spanY, spanZ, ori };
+            // 90°ごとのX/Z入替は ori.axes に反映済みのため、メッシュ側の追加回転は 0° または 45° のみとする
+            const yawDeg = (ori.rot.y % 8) * 45;
+            const isDiagonal = (ori.rot.y % 2 === 1);
+            const yawRad = isDiagonal ? (Math.PI / 4) : 0;
+
+            const cos = Math.abs(Math.cos(yawRad));
+            const sin = Math.abs(Math.sin(yawRad));
+            const spanX = isDiagonal ? (baseSpanX * cos + baseSpanZ * sin) : baseSpanX;
+            const spanZ = isDiagonal ? (baseSpanX * sin + baseSpanZ * cos) : baseSpanZ;
+
+            return { spanX, spanY, spanZ, baseSpanX, baseSpanZ, yawRad, yawDeg, isDiagonal, ori };
         }
 
-        // グリッドと床面を現在のUNIT_X/Zおよび配置エリアに合わせて再構築
+        // レンガの水平面OBB（有向境界ボックス）情報をワールド実寸法ベースで取得
+        function getBrickOBB(type, gx, gy, gz, rotOrObj) {
+            const { spanX, spanY, spanZ, baseSpanX, baseSpanZ, yawRad, isDiagonal } = getBrickSpans(type, rotOrObj);
+            let cx, cz;
+            if (isDiagonal) {
+                // 45°回転グリッド空間(u, v)での中心をワールド座標(x, z)へ変換
+                const uCenter = (gx + baseSpanX * 0.5) * UNIT_X;
+                const vCenter = (gz + baseSpanZ * 0.5) * UNIT_Z;
+                const cos = Math.cos(Math.PI / 4);
+                const sin = Math.sin(Math.PI / 4);
+                cx = uCenter * cos + vCenter * sin;
+                cz = -uCenter * sin + vCenter * cos;
+            } else {
+                cx = (gx + spanX * 0.5) * UNIT_X;
+                cz = (gz + spanZ * 0.5) * UNIT_Z;
+            }
+            const halfW = Math.max(0.01, (baseSpanX * UNIT_X - GAP * 0.6) * 0.5);
+            const halfD = Math.max(0.01, (baseSpanZ * UNIT_Z - GAP * 0.6) * 0.5);
+            return {
+                cx,
+                cz,
+                halfW,
+                halfD,
+                yawRad,
+                yMin: gy,
+                yMax: gy + spanY
+            };
+        }
+
+        // ワールド座標(x, z)と45°基準グリッド座標(gx, gz)の相互変換ヘルパー
+        function worldToActiveGrid(wx, wz, isDiag) {
+            if (!isDiag) {
+                return { gx: wx / UNIT_X, gz: wz / UNIT_Z };
+            }
+            const cos = Math.cos(Math.PI / 4);
+            const sin = Math.sin(Math.PI / 4);
+            const u = wx * cos - wz * sin;
+            const v = wx * sin + wz * cos;
+            return { gx: u / UNIT_X, gz: v / UNIT_Z };
+        }
+
+        function activeGridToWorld(gx, gz, isDiag) {
+            if (!isDiag) {
+                return { x: gx * UNIT_X, z: gz * UNIT_Z };
+            }
+            const u = gx * UNIT_X;
+            const v = gz * UNIT_Z;
+            const cos = Math.cos(Math.PI / 4);
+            const sin = Math.sin(Math.PI / 4);
+            return {
+                x: u * cos + v * sin,
+                z: -u * sin + v * cos
+            };
+        }
+// ... existing code ... -->
+        // グリッドと床面を現在のUNIT_X/Zおよび配置エリアに合わせて再構築（45°回転モード時はグリッド基準軸も45°回転）
         function rebuildGrid() {
             if (gridHelper) scene.remove(gridHelper);
             if (groundPlane) scene.remove(groundPlane);
+
+            const isDiag = (orientationState.rot.y % 2 === 1);
+            const gridYaw = isDiag ? (Math.PI / 4) : 0;
 
             // 半丁数 × 2 = 基礎グリッド数（L/4, W/2単位）
             const subDivX = buildAreaHalfBricks.x * 2;
@@ -602,310 +571,368 @@
 
             const maxDiv = Math.max(subDivX, subDivZ);
             const maxUnit = Math.max(UNIT_X, UNIT_Z);
-            gridHelper = new THREE.GridHelper(maxDiv * maxUnit, maxDiv, 0x475569, 0x1e293b);
+            gridHelper = new THREE.GridHelper(
+                maxDiv * maxUnit,
+                maxDiv,
+                isDiag ? 0x38bdf8 : 0x475569,
+                isDiag ? 0x1e3a5f : 0x1e293b
+            );
             gridHelper.scale.set(
                 sizeX / (maxDiv * maxUnit),
                 1,
                 sizeZ / (maxDiv * maxUnit)
             );
+            gridHelper.rotation.y = gridYaw;
             scene.add(gridHelper);
 
             const planeGeo = new THREE.PlaneGeometry(sizeX, sizeZ);
             planeGeo.rotateX(-Math.PI / 2);
             const planeMat = new THREE.MeshBasicMaterial({ visible: false });
             groundPlane = new THREE.Mesh(planeGeo, planeMat);
+            groundPlane.rotation.y = gridYaw;
             groundPlane.name = 'ground';
             scene.add(groundPlane);
         }
-
-        // 配置済みレンガのメッシュをすべて再生成
-        function rebuildAllBricks() {
-            while (brickMeshes.children.length > 0) {
-                const m = brickMeshes.children[0];
-                brickMeshes.remove(m);
-                m.geometry.dispose();
-                m.material.dispose();
-            }
-            bricks.forEach(b => createBrickMesh(b));
-            updateLayerVisibility(maxLayerFilter);
-        }
-
-        // プレビュー（ゴースト）メッシュの生成・更新
-        function createPreviewMesh() {
-            if (previewMesh) scene.remove(previewMesh);
-
-            const info = BRICK_TYPES[selectedType];
-            const { spanX, spanY, spanZ } = getBrickSpans(selectedType, orientationState);
-
-            // 基礎グリッド比率そのものの寸法でボックスを生成するため、他のレンガと完全に面一で積み上がる
-            const w = spanX * UNIT_X - GAP;
-            const h = spanY * UNIT_Y - GAP;
-            const d = spanZ * UNIT_Z - GAP;
-
-            const geo = new THREE.BoxGeometry(w, h, d);
-            const mat = new THREE.MeshLambertMaterial({
-                color: info.color,
-                transparent: true,
-                opacity: 0.55
-            });
-            previewMesh = new THREE.Mesh(geo, mat);
-
-            // 輪郭線
-            const edges = new THREE.EdgesGeometry(geo);
-            const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xffffff }));
-            previewMesh.add(line);
-
-            // 基準端（支点）を示すマーカー球を追加
-            const anchorGeo = new THREE.SphereGeometry(Math.min(UNIT_X, UNIT_Z) * 0.3, 12, 12);
-            const anchorMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-            const anchorMesh = new THREE.Mesh(anchorGeo, anchorMat);
-            const yaw = orientationState.rot.y;
-            const ax = (yaw === 2) ? w * 0.35 : -w * 0.35;
-            const az = (yaw === 3) ? d * 0.35 : -d * 0.35;
-            anchorMesh.position.set(ax, h * 0.5 + 0.03, az);
-            previewMesh.add(anchorMesh);
-
-            previewMesh.visible = false;
-            scene.add(previewMesh);
-        }
-
+// ... existing code ... -->
         /**
-         * 座標からグリッド位置と配置座標を計算（橋渡し配置対応）
-         * - 地面やレンガの上面を指した場合：その上に通常配置
-         * - レンガの側面（左右・前後）を指した場合：
-         *   通常ならその側面の隣（同じ高さ）に配置するが、
-         *   指した側のレンガの上面に跨いで（橋渡しして）置ける場合は、そのレンガの上段(gy)へブリッジ配置可能にする
+         * 座標からグリッド位置と配置座標を計算（45°回転時は座標軸自体を45°回転させた基準グリッドで計算）
          */
         function getPlacementPosition(intersect) {
-            const { spanX, spanY, spanZ } = getBrickSpans(selectedType, orientationState);
+            const { spanX, spanY, spanZ, baseSpanX, baseSpanZ, isDiagonal } = getBrickSpans(selectedType, orientationState);
             const normal = intersect.face.normal;
             const hitObj = intersect.object;
 
-            // 衝突面の法線方向に少し押し出して配置先グリッドを特定
-            const pos = new THREE.Vector3().copy(intersect.point).addScaledVector(normal, 0.05);
+            // ローカル法線をワールド空間の法線に変換
+            const worldNormal = normal.clone();
+            if (hitObj && (hitObj.name === 'brick' || hitObj.name === 'ground')) {
+                worldNormal.transformDirection(hitObj.matrixWorld);
+            }
 
-            let baseGx = Math.floor(pos.x / UNIT_X);
-            let baseGz = Math.floor(pos.z / UNIT_Z);
+            // 衝突面のワールド法線方向に少し押し出して配置先を特定
+            const pos = new THREE.Vector3().copy(intersect.point).addScaledVector(worldNormal, 0.05);
+
+            // 基礎サイズの半分（0.5グリッド）刻みでスナップさせる
+            const snapHalf = (val) => Math.round(val * 2) / 2;
+
+            // 現在の基準軸（0°系 or 45°回転系）でのグリッドサイズ
+            const activeSpanX = isDiagonal ? baseSpanX : spanX;
+            const activeSpanZ = isDiagonal ? baseSpanZ : spanZ;
+
+            // ワールド座標と法線をアクティブな基準軸(0°または45°回転軸)へ投影
+            const rawGrid = worldToActiveGrid(pos.x, pos.z, isDiagonal);
+            let rawGx = rawGrid.gx;
+            let rawGz = rawGrid.gz;
+
+            let activeNormalX = worldNormal.x;
+            let activeNormalZ = worldNormal.z;
+            if (isDiagonal) {
+                const cos = Math.cos(Math.PI / 4);
+                const sin = Math.sin(Math.PI / 4);
+                activeNormalX = worldNormal.x * cos - worldNormal.z * sin;
+                activeNormalZ = worldNormal.x * sin + worldNormal.z * cos;
+            }
+
             let gy = Math.max(0, Math.floor(pos.y / UNIT_Y));
-
-            if (normal.y < -0.5) {
+            if (worldNormal.y < -0.5) {
                 gy = Math.max(0, gy - (spanY - 1));
             }
 
-            let gx = baseGx;
-            let gz = baseGz;
+            // アクティブ基準軸上で0.5グリッド刻みにスナップした基準座標(gx, gz)を算出
+            let gx = snapHalf(rawGx - activeSpanX * 0.5);
+            let gz = snapHalf(rawGz - activeSpanZ * 0.5);
 
-            const yaw = orientationState.rot.y;
-            if (yaw === 0 || yaw === 1) {
-                if (spanX > 1 && normal.x < -0.5) gx -= (spanX - 1);
-                if (spanZ > 1 && normal.z < -0.5) gz -= (spanZ - 1);
-            } else if (yaw === 2) {
-                gx = baseGx - (spanX - 1);
-                if (spanZ > 1 && normal.z < -0.5) gz -= (spanZ - 1);
-            } else if (yaw === 3) {
-                gz = baseGz - (spanZ - 1);
-                if (spanX > 1 && normal.x < -0.5) gx -= (spanX - 1);
-            }
-
-            // 【橋渡し配置（ブリッジング）ロジック】
-            // レンガの側面（|normal.x| > 0.5 または |normal.z| > 0.5）を指したとき：
-            // 1. まず側面と同じ高さ(gy)で空きがあるか確認
-            // 2. もし同高さの隣が埋まっている場合や、カーソルが対象レンガの上半分(y割合 > 0.45)を指している場合は、
-            //    対象レンガの上面(topLayer)に跨いで橋渡し配置する座標を優先候補にする
-            if (hitObj && hitObj.name === 'brick' && Math.abs(normal.y) < 0.5) {
+            // 既存レンガに当てて配置する場合（同じ基準軸同士なら通常のグリッド座標として完全一致スナップ）
+            if (hitObj && hitObj.name === 'brick' && Math.abs(worldNormal.y) <= 0.5) {
                 const hitBrick = bricks.find(b => b.id === hitObj.userData.id);
                 if (hitBrick) {
                     const hitSpans = getBrickSpans(hitBrick.type, hitBrick.rot);
-                    const bridgeGy = hitBrick.gy + hitSpans.spanY;
+                    const hitActiveSpanX = hitSpans.isDiagonal ? hitSpans.baseSpanX : hitSpans.spanX;
+                    const hitActiveSpanZ = hitSpans.isDiagonal ? hitSpans.baseSpanZ : hitSpans.spanZ;
 
-                    // 橋渡し位置：指したレンガの端から反対側へ跨ぐようにXまたはZを設定
-                    let bridgeGx = gx;
-                    let bridgeGz = gz;
-                    if (normal.x > 0.5) {
-                        // +X側面を指した -> 左(-X)側にあるこのレンガの上から右へ橋渡し
-                        bridgeGx = hitBrick.gx;
-                    } else if (normal.x < -0.5) {
-                        // -X側面を指した -> 右(+X)側にあるこのレンガの上から左へ橋渡し
-                        bridgeGx = hitBrick.gx + hitSpans.spanX - spanX;
-                    }
-                    if (normal.z > 0.5) {
-                        // +Z側面を指した -> 奥(-Z)側にあるこのレンガの上から手前へ橋渡し
-                        bridgeGz = hitBrick.gz;
-                    } else if (normal.z < -0.5) {
-                        // -Z側面を指した -> 手前(+Z)側にあるこのレンガの上から奥へ橋渡し
-                        bridgeGz = hitBrick.gz + hitSpans.spanZ - spanZ;
-                    }
+                    if (hitSpans.isDiagonal === isDiagonal) {
+                        // 同じ基準軸（0°同士、または45°同士）なら側面密着・端揃え・橋渡しが同一ロジックで動作
+                        if (Math.abs(activeNormalX) > 0.8) {
+                            gx = (activeNormalX > 0) ? (hitBrick.gx + hitActiveSpanX) : (hitBrick.gx - activeSpanX);
+                            const candidateGz = snapHalf(rawGz - activeSpanZ * 0.5);
+                            if (Math.abs(candidateGz - hitBrick.gz) < 0.35) {
+                                gz = hitBrick.gz;
+                            } else if (Math.abs((candidateGz + activeSpanZ) - (hitBrick.gz + hitActiveSpanZ)) < 0.35) {
+                                gz = hitBrick.gz + hitActiveSpanZ - activeSpanZ;
+                            } else {
+                                gz = candidateGz;
+                            }
+                        } else if (Math.abs(activeNormalZ) > 0.8) {
+                            gz = (activeNormalZ > 0) ? (hitBrick.gz + hitActiveSpanZ) : (hitBrick.gz - activeSpanZ);
+                            const candidateGx = snapHalf(rawGx - activeSpanX * 0.5);
+                            if (Math.abs(candidateGx - hitBrick.gx) < 0.35) {
+                                gx = hitBrick.gx;
+                            } else if (Math.abs((candidateGx + activeSpanX) - (hitBrick.gx + hitActiveSpanX)) < 0.35) {
+                                gx = hitBrick.gx + hitActiveSpanX - activeSpanX;
+                            } else {
+                                gx = candidateGx;
+                            }
+                        }
 
-                    // カーソルがレンガの上半分にあるか、同高さに置けない場合は橋渡し配置を採用
-                    const brickBottomY = hitBrick.gy * UNIT_Y;
-                    const brickHeightY = hitSpans.spanY * UNIT_Y;
-                    const relY = (intersect.point.y - brickBottomY) / brickHeightY;
-                    const canPlaceSameLevel = !checkOverlap(gx, gy, gz, spanX, spanZ, spanY);
+                        // 橋渡し配置（ブリッジング）判定
+                        const brickBottomY = hitBrick.gy * UNIT_Y;
+                        const brickHeightY = hitSpans.spanY * UNIT_Y;
+                        const hitHeightRatio = (intersect.point.y - brickBottomY) / Math.max(0.001, brickHeightY);
+                        const bridgeGy = hitBrick.gy + hitSpans.spanY;
+                        let bridgeGx = gx;
+                        let bridgeGz = gz;
 
-                    if ((relY > 0.45 || !canPlaceSameLevel) && !checkOverlap(bridgeGx, bridgeGy, bridgeGz, spanX, spanZ, spanY)) {
-                        gx = bridgeGx;
-                        gy = bridgeGy;
-                        gz = bridgeGz;
+                        if (Math.abs(activeNormalX) > 0.5) {
+                            bridgeGx = (activeNormalX > 0) ? (hitBrick.gx + hitActiveSpanX - activeSpanX * 0.5) : (hitBrick.gx - activeSpanX * 0.5);
+                            bridgeGz = snapHalf(rawGz - activeSpanZ * 0.5);
+                        } else if (Math.abs(activeNormalZ) > 0.5) {
+                            bridgeGz = (activeNormalZ > 0) ? (hitBrick.gz + hitActiveSpanZ - activeSpanZ * 0.5) : (hitBrick.gz - activeSpanZ * 0.5);
+                            bridgeGx = snapHalf(rawGx - activeSpanX * 0.5);
+                        }
+
+                        const sideBlocked = checkOverlap(gx, gy, gz, activeSpanX, activeSpanZ, spanY);
+                        const canBridge = !checkOverlap(bridgeGx, bridgeGy, bridgeGz, activeSpanX, activeSpanZ, spanY) &&
+                            isWithinBuildArea(bridgeGx, bridgeGz, activeSpanX, activeSpanZ);
+
+                        if (canBridge && (hitHeightRatio >= 0.65 || sideBlocked)) {
+                            gx = bridgeGx;
+                            gy = bridgeGy;
+                            gz = bridgeGz;
+                        }
+                    } else {
+                        // 0°レンガと45°レンガの異軸同士の側面接触時はアクティブ軸方向に押し出してスナップ
+                        const pushDist = (activeSpanX * Math.abs(activeNormalX) + activeSpanZ * Math.abs(activeNormalZ)) * 0.5;
+                        const hitGridPt = worldToActiveGrid(intersect.point.x, intersect.point.z, isDiagonal);
+                        const targetCenterGx = hitGridPt.gx + activeNormalX * pushDist;
+                        const targetCenterGz = hitGridPt.gz + activeNormalZ * pushDist;
+                        gx = snapHalf(targetCenterGx - activeSpanX * 0.5);
+                        gz = snapHalf(targetCenterGz - activeSpanZ * 0.5);
                     }
                 }
             }
 
-            // グリッド範囲内にクランプ
+            // アクティブグリッド範囲内にクランプ
             const minX = -buildAreaHalfBricks.x;
             const maxX = buildAreaHalfBricks.x;
             const minZ = -buildAreaHalfBricks.z;
             const maxZ = buildAreaHalfBricks.z;
 
-            gx = Math.max(minX, Math.min(maxX - spanX, gx));
-            gz = Math.max(minZ, Math.min(maxZ - spanZ, gz));
+            gx = Math.max(minX, Math.min(maxX - activeSpanX, gx));
+            gz = Math.max(minZ, Math.min(maxZ - activeSpanZ, gz));
 
-            return { gx, gy, gz, spanX, spanY, spanZ };
+            // 【底面衝突時の自動持ち上げ（橋渡し・段差乗り上げ）ロジック】
+            if (worldNormal.y > 0.5 || (hitObj && hitObj.name === 'brick')) {
+                let liftedGy = gy;
+                for (let step = 0; step < 8; step++) {
+                    const candidateOBB = getBrickOBB(selectedType, gx, liftedGy, gz, orientationState);
+                    let maxBlockingTop = -1;
+
+                    for (const b of bricks) {
+                        const bOBB = getBrickOBB(b.type, b.gx, b.gy, b.gz, b.rot);
+                        const overlapY = candidateOBB.yMin < bOBB.yMax - 1e-4 && candidateOBB.yMax > bOBB.yMin + 1e-4;
+                        if (overlapY && checkOBBIntersect2D(candidateOBB, bOBB)) {
+                            if (bOBB.yMax > maxBlockingTop) {
+                                maxBlockingTop = bOBB.yMax;
+                            }
+                        }
+                    }
+
+                    if (maxBlockingTop > liftedGy && (maxBlockingTop - liftedGy) <= spanY + 1) {
+                        liftedGy = maxBlockingTop;
+                    } else {
+                        break;
+                    }
+                }
+                gy = liftedGy;
+            }
+
+            return { gx, gy, gz, spanX: activeSpanX, spanY, spanZ: activeSpanZ };
+        }
+// ... existing code ... -->
+        // 3D空間上の実座標に変換（0°基準軸・45°回転基準軸の両対応）
+        function gridToWorld(gx, gy, gz, spanX, spanZ, spanY = 1, isDiag = false) {
+            const centerGridX = gx + spanX * 0.5;
+            const centerGridZ = gz + spanZ * 0.5;
+            const worldXZ = activeGridToWorld(centerGridX, centerGridZ, isDiag);
+            return {
+                x: worldXZ.x,
+                y: (gy + spanY * 0.5) * UNIT_Y,
+                z: worldXZ.z
+            };
         }
 
-        // レンガ全体が設定された配置可能エリア内に収まっているか判定
+        // 2D有向境界ボックス（OBB）同士の交差判定（分離軸定理）
+        function checkOBBIntersect2D(a, b) {
+            const axes = [
+                { x: Math.cos(a.yawRad), z: -Math.sin(a.yawRad) },
+                { x: Math.sin(a.yawRad), z: Math.cos(a.yawRad) },
+                { x: Math.cos(b.yawRad), z: -Math.sin(b.yawRad) },
+                { x: Math.sin(b.yawRad), z: Math.cos(b.yawRad) }
+            ];
+            const dx = b.cx - a.cx;
+            const dz = b.cz - a.cz;
+
+            for (const axis of axes) {
+                const dist = Math.abs(dx * axis.x + dz * axis.z);
+                const rA = a.halfW * Math.abs(Math.cos(a.yawRad) * axis.x - Math.sin(a.yawRad) * axis.z) +
+                           a.halfD * Math.abs(Math.sin(a.yawRad) * axis.x + Math.cos(a.yawRad) * axis.z);
+                const rB = b.halfW * Math.abs(Math.cos(b.yawRad) * axis.x - Math.sin(b.yawRad) * axis.z) +
+                           b.halfD * Math.abs(Math.sin(b.yawRad) * axis.x + Math.cos(b.yawRad) * axis.z);
+                if (dist >= rA + rB - 1e-4) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // 既存レンガとの重なり判定（OBB対応）
+        function checkOverlap(gx, gy, gz, spanX, spanZ, spanY) {
+            const candOBB = getBrickOBB(selectedType, gx, gy, gz, orientationState);
+            for (const b of bricks) {
+                const bOBB = getBrickOBB(b.type, b.gx, b.gy, b.gz, b.rot);
+                const overlapY = candOBB.yMin < bOBB.yMax - 1e-4 && candOBB.yMax > bOBB.yMin + 1e-4;
+                if (overlapY && checkOBBIntersect2D(candOBB, bOBB)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // 配置可能エリア内判定
         function isWithinBuildArea(gx, gz, spanX, spanZ) {
             const minX = -buildAreaHalfBricks.x;
             const maxX = buildAreaHalfBricks.x;
             const minZ = -buildAreaHalfBricks.z;
             const maxZ = buildAreaHalfBricks.z;
-            return gx >= minX && gx + spanX <= maxX && gz >= minZ && gz + spanZ <= maxZ;
+            const eps = 1e-4;
+            return (
+                gx >= minX - eps &&
+                gx + spanX <= maxX + eps &&
+                gz >= minZ - eps &&
+                gz + spanZ <= maxZ + eps
+            );
         }
 
-        // 3D空間上の実座標に変換（高さspanYにも対応）
-        function gridToWorld(gx, gy, gz, spanX, spanZ, spanY = 1) {
-            return {
-                x: (gx + spanX * 0.5) * UNIT_X,
-                y: (gy + spanY * 0.5) * UNIT_Y,
-                z: (gz + spanZ * 0.5) * UNIT_Z
-            };
-        }
-
-        // ポインター移動（プレビュー表示）
-        function onPointerMove(event) {
+        function onPointerMove(e) {
             const rect = renderer.domElement.getBoundingClientRect();
-            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-
-            // Macのトラックパッドタップ時の微細な指ブレを許容するため閾値を10pxに設定
-            if (Math.hypot(event.clientX - mouseDownPos.x, event.clientY - mouseDownPos.y) > 10) {
-                isDragging = true;
-            }
-
+            mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
             updateRaycast();
         }
 
         function updateRaycast() {
+            if (!raycaster || !camera || !groundPlane) return;
             raycaster.setFromCamera(mouse, camera);
 
-            // 表示中のレンガと地面を対象にする
-            const targets = [groundPlane, ...brickMeshes.children.filter(m => m.visible)];
-            const intersects = raycaster.intersectObjects(targets, false);
+            if (previewMesh) previewMesh.visible = false;
+            brickMeshes.children.forEach(m => m.material.emissive.setHex(0x000000));
 
-            // ハイライトのリセット
-            brickMeshes.children.forEach(mesh => {
-                if (mesh.userData.originalEmissive !== undefined) {
-                    mesh.material.emissive.setHex(mesh.userData.originalEmissive);
-                }
-            });
+            const targets = currentMode === 'add' ? [...brickMeshes.children, groundPlane] : brickMeshes.children;
+            const intersects = raycaster.intersectObjects(targets, false);
 
             if (intersects.length > 0) {
                 const hit = intersects[0];
-
                 if (currentMode === 'add') {
                     const { gx, gy, gz, spanX, spanY, spanZ } = getPlacementPosition(hit);
-                    const worldPos = gridToWorld(gx, gy, gz, spanX, spanZ, spanY);
+                    const isDiag = (orientationState.rot.y % 2 === 1);
+                    const worldPos = gridToWorld(gx, gy, gz, spanX, spanZ, spanY, isDiag);
                     previewMesh.position.set(worldPos.x, worldPos.y, worldPos.z);
-                    
-                    // 重なり＆配置エリア内チェック（下に隙間があっても橋渡しできるように空中配置を許可）
+
                     const overlap = checkOverlap(gx, gy, gz, spanX, spanZ, spanY);
                     const inArea = isWithinBuildArea(gx, gz, spanX, spanZ);
                     const isInvalid = overlap || !inArea;
                     previewMesh.material.color.setHex(isInvalid ? 0xef4444 : BRICK_TYPES[selectedType].color);
                     previewMesh.visible = true;
                 } else if (currentMode === 'delete') {
-                    previewMesh.visible = false;
                     if (hit.object.name === 'brick') {
-                        hit.object.material.emissive.setHex(0x661111);
+                        highlightDeleteBrick(hit.object.userData.id);
                     }
                 }
-            } else {
-                previewMesh.visible = false;
             }
         }
 
-        function onPointerDown(event) {
+        function onPointerDown(e) {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
             isDragging = false;
-            mouseDownPos = { x: event.clientX, y: event.clientY };
+            mouseDownPos = { x: e.clientX, y: e.clientY };
         }
 
-        function onPointerUp(event) {
-            if (isDragging) return;
-            if (event.pointerType === 'mouse' && event.button !== 0 && event.button !== 2) return;
+        function onPointerUp(e) {
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            const dist = Math.hypot(e.clientX - mouseDownPos.x, e.clientY - mouseDownPos.y);
+            if (dist > 6) return;
 
             const rect = renderer.domElement.getBoundingClientRect();
-            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-
+            mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
             raycaster.setFromCamera(mouse, camera);
-            const targets = [groundPlane, ...brickMeshes.children.filter(m => m.visible)];
-            const intersects = raycaster.intersectObjects(targets, false);
 
-            if (intersects.length > 0) {
-                const hit = intersects[0];
-
-                if (currentMode === 'add') {
+            if (currentMode === 'add') {
+                const targets = [...brickMeshes.children, groundPlane];
+                const intersects = raycaster.intersectObjects(targets, false);
+                if (intersects.length > 0) {
+                    const hit = intersects[0];
                     const { gx, gy, gz, spanX, spanY, spanZ } = getPlacementPosition(hit);
-                    const topLayer = gy + spanY;
                     if (!isWithinBuildArea(gx, gz, spanX, spanZ)) {
-                        showToast('配置可能エリア外のため配置できません');
-                    } else if (!checkOverlap(gx, gy, gz, spanX, spanZ, spanY)) {
-                        addBrick(selectedType, gx, gy, gz, normalizeOrientation(orientationState));
-                        if (topLayer > maxLayerFilter) {
-                            maxLayerFilter = topLayer;
-                            document.getElementById('layer-slider').value = maxLayerFilter;
-                            updateLayerVisibility(maxLayerFilter);
-                        }
+                        showToast('配置可能なエリア外のため配置できません');
+                        return;
+                    }
+                    if (!checkOverlap(gx, gy, gz, spanX, spanZ, spanY)) {
+                        addBrick(gx, gy, gz, selectedType, orientationState);
                     } else {
                         showToast('ここには他のレンガと重なるため配置できません');
                     }
-                } else if (currentMode === 'delete') {
-                    if (hit.object.name === 'brick') {
-                        removeBrick(hit.object.userData.id);
+                }
+            } else if (currentMode === 'delete') {
+                const intersects = raycaster.intersectObjects(brickMeshes.children, false);
+                if (intersects.length > 0) {
+                    const hitObj = intersects[0].object;
+                    if (hitObj.name === 'brick') {
+                        removeBrick(hitObj.userData.id);
                     }
                 }
             }
         }
 
-        // 3D重なり判定 (AABB: X, Y, Z すべてを考慮)
-        function checkOverlap(gx, gy, gz, spanX, spanZ, spanY = 1) {
-            return bricks.some(b => {
-                const bSpans = getBrickSpans(b.type, b.rot);
-
-                const overlapX = gx < b.gx + bSpans.spanX && gx + spanX > b.gx;
-                const overlapY = gy < b.gy + bSpans.spanY && gy + spanY > b.gy;
-                const overlapZ = gz < b.gz + bSpans.spanZ && gz + spanZ > b.gz;
-                return overlapX && overlapY && overlapZ;
-            });
+        function addBrick(gx, gy, gz, type, rot) {
+            const newBrick = {
+                id: Date.now() + Math.random(),
+                type: type,
+                gx: gx,
+                gy: gy,
+                gz: gz,
+                rot: normalizeOrientation(rot)
+            };
+            bricks.push(newBrick);
+            renderAllBricks();
+            updateStats();
+            updateRaycast();
         }
 
-        // レンガデータの追加とメッシュ生成
-        function addBrick(type, gx, gy, gz, rot) {
-            const normalizedRot = normalizeOrientation(rot);
-            const id = Date.now() + Math.random();
-            const brickData = { id, type, gx, gy, gz, rot: normalizedRot };
-            bricks.push(brickData);
-            createBrickMesh(brickData);
+        function removeBrick(id) {
+            bricks = bricks.filter(b => b.id !== id);
+            renderAllBricks();
             updateStats();
+            updateRaycast();
+        }
+
+        function highlightDeleteBrick(id) {
+            brickMeshes.children.forEach(mesh => {
+                if (mesh.userData.id === id) {
+                    mesh.material.emissive.setHex(0x991b1b);
+                } else {
+                    mesh.material.emissive.setHex(0x000000);
+                }
+            });
         }
 
         function createBrickMesh(data) {
             const info = BRICK_TYPES[data.type];
-            const { spanX, spanY, spanZ } = getBrickSpans(data.type, data.rot);
+            const { spanY, baseSpanX, baseSpanZ, yawRad, isDiagonal } = getBrickSpans(data.type, data.rot);
 
-            // 基礎グリッド比率（4:1:2、4:2:1、1:2:4等）そのままのボックス寸法で生成
-            const w = spanX * UNIT_X - GAP;
+            // 基礎グリッド比率そのものの寸法でボックスを生成し、Y軸で45°刻み回転を適用
+            const w = baseSpanX * UNIT_X - GAP;
             const h = spanY * UNIT_Y - GAP;
-            const d = spanZ * UNIT_Z - GAP;
+            const d = baseSpanZ * UNIT_Z - GAP;
 
             const geo = new THREE.BoxGeometry(w, h, d);
             const baseColor = new THREE.Color(info.color);
@@ -914,196 +941,124 @@
 
             const mat = new THREE.MeshLambertMaterial({ color: baseColor });
             const mesh = new THREE.Mesh(geo, mat);
+            mesh.rotation.y = yawRad;
 
-            const worldPos = gridToWorld(data.gx, data.gy, data.gz, spanX, spanZ, spanY);
+            const worldPos = gridToWorld(data.gx, data.gy, data.gz, baseSpanX, baseSpanZ, spanY, isDiagonal);
             mesh.position.set(worldPos.x, worldPos.y, worldPos.z);
             mesh.castShadow = true;
             mesh.receiveShadow = true;
             mesh.name = 'brick';
-            mesh.userData = {
-                id: data.id,
-                gy: data.gy,
-                topLayer: data.gy + spanY,
-                type: data.type,
-                originalEmissive: 0x000000
-            };
+            mesh.userData = { id: data.id };
 
-            // エッジライン（目地を強調）
             const edges = new THREE.EdgesGeometry(geo);
-            const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: info.edgeColor, transparent: true, opacity: 0.6 }));
-            mesh.add(line);
+            const lineMat = new THREE.LineBasicMaterial({ color: info.edgeColor, transparent: true, opacity: 0.65 });
+            const wireframe = new THREE.LineSegments(edges, lineMat);
+            mesh.add(wireframe);
 
-            applyTransparencyToMesh(mesh);
-            brickMeshes.add(mesh);
+            return mesh;
         }
 
-        // 透過モードの切り替え処理
-        function setTransparencyMode(mode) {
-            transparencyMode = mode;
+        function isOuterBrick(brick, allBricks) {
+            const { spanX, spanY, spanZ } = getBrickSpans(brick.type, brick.rot);
+            const dirs = [
+                { dx: -1, dy: 0, dz: 0 },
+                { dx: 1, dy: 0, dz: 0 },
+                { dx: 0, dy: 0, dz: -1 },
+                { dx: 0, dy: 0, dz: 1 },
+                { dx: 0, dy: 1, dz: 0 }
+            ];
+            for (const dir of dirs) {
+                const testX = brick.gx + (dir.dx > 0 ? spanX : dir.dx < 0 ? -0.5 : spanX * 0.5);
+                const testY = brick.gy + (dir.dy > 0 ? spanY : spanY * 0.5);
+                const testZ = brick.gz + (dir.dz > 0 ? spanZ : dir.dz < 0 ? -0.5 : spanZ * 0.5);
+                const covered = allBricks.some(other => {
+                    if (other.id === brick.id) return false;
+                    const oSp = getBrickSpans(other.type, other.rot);
+                    return testX >= other.gx - 0.01 && testX <= other.gx + oSp.spanX + 0.01 &&
+                           testY >= other.gy - 0.01 && testY <= other.gy + oSp.spanY + 0.01 &&
+                           testZ >= other.gz - 0.01 && testZ <= other.gz + oSp.spanZ + 0.01;
+                });
+                if (!covered) return true;
+            }
+            return false;
+        }
 
-            document.querySelectorAll('.trans-btn').forEach(btn => {
-                if (btn.dataset.tmode === mode) {
-                    btn.className = 'trans-btn py-1 px-1 rounded text-[10px] font-bold bg-cyan-600 text-white transition';
-                } else {
-                    btn.className = 'trans-btn py-1 px-1 rounded text-[10px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-600 transition';
-                }
+        function renderAllBricks() {
+            while (brickMeshes.children.length > 0) {
+                brickMeshes.remove(brickMeshes.children[0]);
+            }
+
+            let maxGy = 1;
+            bricks.forEach(b => {
+                const { spanY } = getBrickSpans(b.type, b.rot);
+                if (b.gy + spanY > maxGy) maxGy = b.gy + spanY;
             });
 
-            updateLayerVisibility(maxLayerFilter);
-        }
-
-        // 段数スライダーの挙動モード切替
-        function setLayerFilterMode(mode) {
-            layerFilterMode = mode;
-            document.querySelectorAll('.lmode-btn').forEach(btn => {
-                if (btn.dataset.lmode === mode) {
-                    btn.className = 'lmode-btn py-1 px-1 rounded text-[10px] font-bold bg-amber-600 text-white transition';
-                } else {
-                    btn.className = 'lmode-btn py-1 px-1 rounded text-[10px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-600 transition';
-                }
-            });
-            updateLayerVisibility(maxLayerFilter);
-        }
-
-        // スライダー手動操作時（自動再生中なら停止）
-        function onLayerSliderInput(val) {
-            if (buildAnimTimer) {
-                stopBuildAnimation();
-            }
-            updateLayerVisibility(val);
-        }
-
-        // 1段目から順番に透明→不透明へ切り替える再生機能
-        function toggleBuildAnimation() {
-            if (buildAnimTimer) {
-                stopBuildAnimation();
-                return;
-            }
-
-            const maxActualLayer = bricks.reduce((max, b) => {
-                const sp = getBrickSpans(b.type, b.rot);
-                return Math.max(max, b.gy + sp.spanY);
-            }, 1);
-            if (maxActualLayer <= 0) return;
-
-            if (layerFilterMode === 'hide_above') {
-                setLayerFilterMode('ghost_above');
-            }
-
-            const btn = document.getElementById('play-build-btn');
-            btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
-            btn.classList.add('bg-rose-600', 'hover:bg-rose-500');
-            btn.textContent = '■ 再生を停止';
-
-            let currentStep = 1;
             const slider = document.getElementById('layer-slider');
-            slider.value = currentStep;
-            updateLayerVisibility(currentStep);
+            const prevMax = parseInt(slider.max, 10);
+            const newMax = Math.max(maxGy, 5);
+            slider.max = newMax;
+            if (maxLayerFilter >= prevMax) {
+                maxLayerFilter = newMax;
+                slider.value = newMax;
+            }
+            updateLayerDisplay();
 
-            buildAnimTimer = setInterval(() => {
-                currentStep++;
-                if (currentStep > maxActualLayer) {
-                    stopBuildAnimation();
-                    showToast('全段の実体化再生が完了しました');
-                    return;
+            bricks.forEach(b => {
+                const { spanY } = getBrickSpans(b.type, b.rot);
+                const brickBottomLayer = b.gy + 1;
+                const brickTopLayer = b.gy + spanY;
+
+                let layerState = 'normal';
+                if (layerFilterMode === 'hide_above') {
+                    if (brickBottomLayer > maxLayerFilter) return;
+                } else if (layerFilterMode === 'ghost_above') {
+                    if (brickBottomLayer > maxLayerFilter) layerState = 'ghost';
+                } else if (layerFilterMode === 'only_layer') {
+                    const isInTargetLayer = (maxLayerFilter >= brickBottomLayer && maxLayerFilter <= brickTopLayer);
+                    if (!isInTargetLayer) layerState = 'ghost';
                 }
-                slider.value = currentStep;
-                updateLayerVisibility(currentStep);
-            }, 650);
-        }
 
-        function stopBuildAnimation() {
-            if (buildAnimTimer) {
-                clearInterval(buildAnimTimer);
-                buildAnimTimer = null;
-            }
-            const btn = document.getElementById('play-build-btn');
-            btn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
-            btn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
-            btn.textContent = '▶ 1段目から順実体化';
-        }
+                const mesh = createBrickMesh(b);
 
-        // 個別のレンガメッシュに透過・表示設定を適用
-        function applyTransparencyToMesh(mesh) {
-            const startLayer = mesh.userData.gy + 1;
-            const topLayer = mesh.userData.topLayer || startLayer;
-            const maxActualLayer = bricks.reduce((max, b) => {
-                const sp = getBrickSpans(b.type, b.rot);
-                return Math.max(max, b.gy + sp.spanY);
-            }, 1);
-            const isAllMode = (maxLayerFilter >= maxActualLayer && layerFilterMode !== 'only_layer');
-
-            if (layerFilterMode === 'hide_above') {
-                mesh.visible = (startLayer <= maxLayerFilter);
-            } else {
-                mesh.visible = true;
-            }
-
-            if (!mesh.visible) return;
-
-            let isLayerGhosted = false;
-            if (!isAllMode) {
-                if (layerFilterMode === 'ghost_above' && startLayer > maxLayerFilter) {
-                    isLayerGhosted = true;
-                } else if (layerFilterMode === 'only_layer' && (maxLayerFilter < startLayer || maxLayerFilter > topLayer)) {
-                    isLayerGhosted = true;
+                let opacity = 1.0;
+                if (layerState === 'ghost') {
+                    opacity = 0.14;
+                } else if (transparencyMode === 'all') {
+                    opacity = 0.28;
+                } else if (transparencyMode === 'outer') {
+                    if (isOuterBrick(b, bricks)) {
+                        opacity = 0.22;
+                    }
                 }
-            }
 
-            const isRed = mesh.userData.type && mesh.userData.type.startsWith('red_');
-            let isTransparent = false;
-            let opacity = 1.0;
+                if (opacity < 1.0) {
+                    mesh.material.transparent = true;
+                    mesh.material.opacity = opacity;
+                    mesh.material.depthWrite = false;
+                    if (mesh.children[0]) {
+                        mesh.children[0].material.opacity = Math.max(0.12, opacity * 0.8);
+                    }
+                }
 
-            if (isLayerGhosted) {
-                isTransparent = true;
-                opacity = 0.14;
-            } else if (transparencyMode === 'all') {
-                isTransparent = true;
-                opacity = 0.25;
-            } else if (transparencyMode === 'outer' && isRed) {
-                isTransparent = true;
-                opacity = 0.2;
-            }
-
-            mesh.material.transparent = isTransparent;
-            mesh.material.opacity = opacity;
-            mesh.material.depthWrite = !isTransparent;
-            mesh.castShadow = !isTransparent;
-            mesh.material.needsUpdate = true;
-
-            if (mesh.children.length > 0) {
-                mesh.children[0].material.opacity = isLayerGhosted ? 0.22 : (isTransparent ? 0.35 : 0.6);
-            }
+                brickMeshes.add(mesh);
+            });
         }
 
-        // レンガ削除
-        function removeBrick(id) {
-            bricks = bricks.filter(b => b.id !== id);
-            const mesh = brickMeshes.children.find(m => m.userData.id === id);
-            if (mesh) {
-                brickMeshes.remove(mesh);
-                mesh.geometry.dispose();
-                mesh.material.dispose();
-            }
-            updateStats();
-        }
-
-        // UIコントロール関数群
-        function setMode(mode, notify = false) {
+        function setMode(mode) {
             currentMode = mode;
-            const btnAdd = document.getElementById('mode-add');
-            const btnDel = document.getElementById('mode-delete');
+            const addBtn = document.getElementById('mode-add');
+            const delBtn = document.getElementById('mode-delete');
 
             if (mode === 'add') {
-                btnAdd.className = 'py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-amber-600 text-white shadow transition';
-                btnDel.className = 'py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-slate-700 text-slate-300 hover:bg-slate-600 transition';
-                if (notify) showToast('配置モード (A) に切り替えました');
+                addBtn.className = 'py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-amber-600 text-white shadow transition';
+                delBtn.className = 'py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-slate-700 text-slate-300 hover:bg-slate-600 transition';
             } else {
-                btnDel.className = 'py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-red-600 text-white shadow transition';
-                btnAdd.className = 'py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-slate-700 text-slate-300 hover:bg-slate-600 transition';
+                delBtn.className = 'py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-red-600 text-white shadow transition';
+                addBtn.className = 'py-1.5 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1 bg-slate-700 text-slate-300 hover:bg-slate-600 transition';
                 previewMesh.visible = false;
-                if (notify) showToast('削除モード (D) に切り替えました');
             }
+            brickMeshes.children.forEach(m => m.material.emissive.setHex(0x000000));
             updateRaycast();
         }
 
@@ -1123,23 +1078,26 @@
 
             updateRotationLabels();
             createPreviewMesh();
+            updateRaycast();
         }
 
-        // 仮想X・Y・Z軸で90°回転（基礎グリッド比率を維持したまま該当2軸のスパンを入れ替え）
         function rotateVirtualAxis(axis) {
-            if (!['x', 'y', 'z'].includes(axis)) return;
             const [ax, ay, az] = orientationState.axes;
-
             if (axis === 'x') {
-                // X軸回転: YとZを入れ替え（例: 4:1:2 ⇄ 4:2:1）
                 orientationState.axes = [ax, az, ay];
                 orientationState.rot.x = (orientationState.rot.x + 1) % 4;
             } else if (axis === 'y') {
-                // Y軸回転: XとZを入れ替え（例: 4:1:2 ⇄ 2:1:4）
-                orientationState.axes = [az, ay, ax];
-                orientationState.rot.y = (orientationState.rot.y + 1) % 4;
+                const prevDiag = (orientationState.rot.y % 2 === 1);
+                const nextY = (orientationState.rot.y + 1) % 8;
+                orientationState.rot.y = nextY;
+                if (nextY % 2 === 0) {
+                    orientationState.axes = [az, ay, ax];
+                }
+                const nextDiag = (nextY % 2 === 1);
+                if (prevDiag !== nextDiag) {
+                    rebuildGrid();
+                }
             } else if (axis === 'z') {
-                // Z軸回転: XとYを入れ替え（例: 4:1:2 ⇄ 1:4:2、2:1:4 ⇄ 1:2:4）
                 orientationState.axes = [ay, ax, az];
                 orientationState.rot.z = (orientationState.rot.z + 1) % 4;
             }
@@ -1150,10 +1108,14 @@
         }
 
         function resetRotation() {
+            const prevDiag = (orientationState.rot.y % 2 === 1);
             orientationState = {
                 axes: ['l', 'h', 'w'],
                 rot: { x: 0, y: 0, z: 0 }
             };
+            if (prevDiag) {
+                rebuildGrid();
+            }
             updateRotationLabels();
             createPreviewMesh();
             updateRaycast();
@@ -1161,27 +1123,119 @@
         }
 
         function updateRotationLabels() {
-            const { spanX, spanY, spanZ } = getBrickSpans(selectedType, orientationState);
-            const badge = document.getElementById('ratio-badge');
-            if (badge) {
-                badge.textContent = `比率 ${spanX}:${spanY}:${spanZ}`;
+            const { baseSpanX, spanY, baseSpanZ } = getBrickSpans(selectedType, orientationState);
+            const ratioEl = document.getElementById('ratio-badge');
+            if (ratioEl) {
+                ratioEl.textContent = `比率 ${Math.round(baseSpanX * 10) / 10}:${Math.round(spanY * 10) / 10}:${Math.round(baseSpanZ * 10) / 10}`;
             }
-            const rx = document.getElementById('rot-x-label');
-            const ry = document.getElementById('rot-y-label');
-            const rz = document.getElementById('rot-z-label');
-            if (rx) rx.textContent = `X:${orientationState.rot.x * 90}°`;
-            if (ry) ry.textContent = `Y:${orientationState.rot.y * 90}°`;
-            if (rz) rz.textContent = `Z:${orientationState.rot.z * 90}°`;
+            const rxEl = document.getElementById('rot-x-label');
+            const ryEl = document.getElementById('rot-y-label');
+            const rzEl = document.getElementById('rot-z-label');
+            if (rxEl) rxEl.textContent = `X:${orientationState.rot.x * 90}°`;
+            if (ryEl) ryEl.textContent = `Y:${orientationState.rot.y * 45}°`;
+            if (rzEl) rzEl.textContent = `Z:${orientationState.rot.z * 90}°`;
         }
 
+        function createPreviewMesh() {
+            if (!scene) return;
+            if (previewMesh) {
+                scene.remove(previewMesh);
+            }
+            const info = BRICK_TYPES[selectedType];
+            const { spanY, baseSpanX, baseSpanZ, yawRad } = getBrickSpans(selectedType, orientationState);
+
+            const w = baseSpanX * UNIT_X - GAP;
+            const h = spanY * UNIT_Y - GAP;
+            const d = baseSpanZ * UNIT_Z - GAP;
+
+            const geo = new THREE.BoxGeometry(w, h, d);
+            const mat = new THREE.MeshLambertMaterial({
+                color: info.color,
+                transparent: true,
+                opacity: 0.55,
+                depthWrite: false
+            });
+            previewMesh = new THREE.Mesh(geo, mat);
+            previewMesh.rotation.y = yawRad;
+            previewMesh.visible = false;
+
+            const edges = new THREE.EdgesGeometry(geo);
+            const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+            previewMesh.add(new THREE.LineSegments(edges, lineMat));
+
+            scene.add(previewMesh);
+        }
+
+        function initThree() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0f172a);
+
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(10, 9, 12);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.08;
+            controls.maxPolarAngle = Math.PI / 2 - 0.02;
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.75);
+            dirLight.position.set(12, 20, 10);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            scene.add(dirLight);
+
+            const backLight = new THREE.DirectionalLight(0x94a3b8, 0.3);
+            backLight.position.set(-10, 8, -10);
+            scene.add(backLight);
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            rebuildGrid();
+            scene.add(brickMeshes);
+            createPreviewMesh();
+
+            const dom = renderer.domElement;
+            dom.addEventListener('pointermove', onPointerMove);
+            dom.addEventListener('pointerdown', onPointerDown);
+            dom.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('resize', onWindowResize);
+            window.addEventListener('keydown', onKeyDown);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            if (!container || !camera || !renderer) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (controls) controls.update();
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        // キーボードショートカット処理
         function onKeyDown(e) {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
             const key = e.key.toLowerCase();
-            if (key === 'a') {
-                setMode('add', true);
-            } else if (key === 'd') {
-                setMode('delete', true);
-            } else if (key === 'x') {
+            if (key === 'x') {
                 rotateVirtualAxis('x');
             } else if (key === 'r' || key === 'y') {
                 rotateVirtualAxis('y');
@@ -1189,304 +1243,365 @@
                 rotateVirtualAxis('z');
             } else if (key === '0') {
                 resetRotation();
+            } else if (key === 'a') {
+                setMode('add');
+            } else if (key === 'd') {
+                setMode('delete');
             } else if (key === 't') {
-                const order = ['opaque', 'outer', 'all'];
-                const next = order[(order.indexOf(transparencyMode) + 1) % order.length];
+                const modes = ['opaque', 'outer', 'all'];
+                const next = modes[(modes.indexOf(transparencyMode) + 1) % modes.length];
                 setTransparencyMode(next);
             }
         }
 
-        // 段数スライダー処理
-        function updateLayerVisibility(val) {
+        // 段数スライダー変更
+        function onLayerSliderInput(val) {
             maxLayerFilter = parseInt(val, 10);
-            const maxActualLayer = bricks.reduce((max, b) => {
-                const sp = getBrickSpans(b.type, b.rot);
-                return Math.max(max, b.gy + sp.spanY);
-            }, 1);
-            
-            const label = document.getElementById('layer-display');
-            if (layerFilterMode === 'only_layer') {
-                label.textContent = `${maxLayerFilter}段目のみ実体表示`;
-            } else if (maxLayerFilter >= maxActualLayer) {
-                label.textContent = `全段表示 (${maxActualLayer}段)`;
-            } else if (layerFilterMode === 'ghost_above') {
-                label.textContent = `${maxLayerFilter}段目まで実体（上段透過）`;
-            } else {
-                label.textContent = `${maxLayerFilter}段目まで表示`;
-            }
-
-            brickMeshes.children.forEach(mesh => {
-                applyTransparencyToMesh(mesh);
-            });
+            updateLayerDisplay();
+            renderAllBricks();
         }
 
-        // 必要資材の集計更新
+        function updateLayerDisplay() {
+            const slider = document.getElementById('layer-slider');
+            const display = document.getElementById('layer-display');
+            if (!slider || !display) return;
+            const maxVal = parseInt(slider.max, 10);
+            if (layerFilterMode === 'only_layer') {
+                display.textContent = `${maxLayerFilter}段目のみ`;
+            } else if (maxLayerFilter >= maxVal) {
+                display.textContent = '全段表示';
+            } else {
+                display.textContent = `${maxLayerFilter}段目まで`;
+            }
+        }
+
+        function setLayerFilterMode(mode) {
+            layerFilterMode = mode;
+            document.querySelectorAll('.lmode-btn').forEach(btn => {
+                if (btn.dataset.lmode === mode) {
+                    btn.className = 'lmode-btn py-1 px-1 rounded text-[10px] font-bold bg-amber-600 text-white transition';
+                } else {
+                    btn.className = 'lmode-btn py-1 px-1 rounded text-[10px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-600 transition';
+                }
+            });
+            updateLayerDisplay();
+            renderAllBricks();
+        }
+
+        function setTransparencyMode(mode) {
+            transparencyMode = mode;
+            document.querySelectorAll('.trans-btn').forEach(btn => {
+                if (btn.dataset.tmode === mode) {
+                    btn.className = 'trans-btn py-1 px-1 rounded text-[10px] font-bold bg-cyan-600 text-white transition';
+                } else {
+                    btn.className = 'trans-btn py-1 px-1 rounded text-[10px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-600 transition';
+                }
+            });
+            renderAllBricks();
+        }
+
+        // 1段目から順実体化アニメーション
+        function toggleBuildAnimation() {
+            const btn = document.getElementById('play-build-btn');
+            if (buildAnimTimer) {
+                clearInterval(buildAnimTimer);
+                buildAnimTimer = null;
+                if (btn) btn.textContent = '▶ 1段目から順実体化';
+                return;
+            }
+            const slider = document.getElementById('layer-slider');
+            const maxVal = parseInt(slider.max, 10);
+            let cur = 1;
+            setLayerFilterMode('hide_above');
+            maxLayerFilter = cur;
+            slider.value = cur;
+            updateLayerDisplay();
+            renderAllBricks();
+            if (btn) btn.textContent = '■ 再生停止';
+
+            buildAnimTimer = setInterval(() => {
+                cur++;
+                if (cur > maxVal) {
+                    clearInterval(buildAnimTimer);
+                    buildAnimTimer = null;
+                    if (btn) btn.textContent = '▶ 1段目から順実体化';
+                    return;
+                }
+                maxLayerFilter = cur;
+                slider.value = cur;
+                updateLayerDisplay();
+                renderAllBricks();
+            }, 650);
+        }
+
+        // レンガ集計更新
         function updateStats() {
-            let counts = {
-                fire_full: 0, fire_half: 0, fire_yokan: 0,
-                red_full: 0, red_half: 0, red_yokan: 0
+            const counts = {
+                fire_full: 0,
+                fire_half: 0,
+                fire_yokan: 0,
+                red_full: 0,
+                red_half: 0,
+                red_yokan: 0
             };
-            let totalEquivalent = 0;
+            let totalWeight = 0;
 
             bricks.forEach(b => {
                 if (counts[b.type] !== undefined) {
                     counts[b.type]++;
-                    totalEquivalent += BRICK_TYPES[b.type].weight;
                 }
+                const info = BRICK_TYPES[b.type];
+                if (info) totalWeight += info.weight;
             });
 
-            document.getElementById('count-fire-full').textContent = `${counts.fire_full} 個`;
-            document.getElementById('count-fire-half').textContent = `${counts.fire_half} 個`;
-            document.getElementById('count-fire-yokan').textContent = `${counts.fire_yokan} 個`;
-            document.getElementById('count-red-full').textContent = `${counts.red_full} 個`;
-            document.getElementById('count-red-half').textContent = `${counts.red_half} 個`;
-            document.getElementById('count-red-yokan').textContent = `${counts.red_yokan} 個`;
-            document.getElementById('count-total').textContent = `${totalEquivalent.toFixed(1)} 丁`;
-            const compactTotal = document.getElementById('count-total-compact');
-            if (compactTotal) compactTotal.textContent = `${totalEquivalent.toFixed(1)}丁`;
-
-            const maxActualLayer = Math.max(10, bricks.reduce((max, b) => {
-                const sp = getBrickSpans(b.type, b.rot);
-                return Math.max(max, b.gy + sp.spanY);
-            }, 1) + 2);
-            const slider = document.getElementById('layer-slider');
-            slider.max = maxActualLayer;
-            updateLayerVisibility(slider.value);
-        }
-
-        // ポップアップモーダル制御（集計・操作ガイド）
-        function openStatsModal() {
-            const m = document.getElementById('stats-modal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-        function closeStatsModal() {
-            const m = document.getElementById('stats-modal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-        function openHelpModal() {
-            const m = document.getElementById('help-modal');
-            m.classList.remove('hidden');
-            m.classList.add('flex');
-        }
-        function closeHelpModal() {
-            const m = document.getElementById('help-modal');
-            m.classList.add('hidden');
-            m.classList.remove('flex');
-        }
-
-        // すべてクリア
-        function clearAll(silent = false) {
-            bricks = [];
-            while (brickMeshes.children.length > 0) {
-                const m = brickMeshes.children[0];
-                brickMeshes.remove(m);
-            }
-            updateStats();
-            if (!silent) showToast('すべてのレンガをクリアしました');
-        }
-
-        // サンプルプリセットの読み込み
-        function loadPreset(presetName) {
-            clearAll(true);
-            const rot0 = { axes: ['l', 'h', 'w'], rot: { x: 0, y: 0, z: 0 } };
-            const rotY90 = { axes: ['w', 'h', 'l'], rot: { x: 0, y: 1, z: 0 } };
-
-            if (presetName === 'rocket') {
-                // 1段目: ベースプレート
-                for (let x = -4; x <= 4; x += 4) {
-                    for (let z = -4; z <= 2; z += 2) {
-                        addBrick('fire_full', x, 0, z, rot0);
-                    }
-                }
-                // 2〜4段目: J字型燃焼室とヒートライザー下部
-                for (let y = 1; y <= 3; y++) {
-                    addBrick('fire_full', -2, y, -4, rot0);
-                    addBrick('fire_full', -2, y, 0, rot0);
-                    addBrick('fire_half', -4, y, -2, rot0);
-                    addBrick('fire_half', 2, y, -2, rot0);
-
-                    if (y >= 2) {
-                        addBrick('fire_full', -2, y, 2, rot0);
-                    }
-                }
-                // 5〜8段目: ヒートライザー上昇部（赤レンガの外装カバー付き）
-                for (let y = 4; y <= 7; y++) {
-                    addBrick('fire_full', -2, y, -4, rot0);
-                    addBrick('fire_full', -2, y, 0, rot0);
-                    addBrick('fire_half', -4, y, -2, rot0);
-                    addBrick('fire_half', 2, y, -2, rot0);
-
-                    addBrick('red_full', -4, y, -6, rot0);
-                    addBrick('red_full', 0, y, -6, rot0);
-                    addBrick('red_full', -6, y, -4, rotY90);
-                    addBrick('red_full', -6, y, 0, rotY90);
-                    addBrick('red_full', 4, y, -4, rotY90);
-                    addBrick('red_full', 4, y, 0, rotY90);
-                }
-                showToast('「ロケットストーブ風」テンプレートを読み込みました');
-
-            } else if (presetName === 'masonry') {
-                for (let y = 0; y < 7; y++) {
-                    const isEven = y % 2 === 0;
-                    if (isEven) {
-                        addBrick('red_full', -6, y, -6, rot0);
-                        addBrick('red_full', -2, y, -6, rot0);
-                        addBrick('red_full', 2, y, -6, rot0);
-
-                        addBrick('red_full', -6, y, 4, rot0);
-                        addBrick('red_full', 2, y, 4, rot0);
-                        if (y > 2) addBrick('red_full', -2, y, 4, rot0);
-
-                        addBrick('red_full', -6, y, -4, rotY90);
-                        addBrick('red_full', -6, y, 0, rotY90);
-                        addBrick('red_full', 4, y, -4, rotY90);
-                        addBrick('red_full', 4, y, 0, rotY90);
-                    } else {
-                        addBrick('red_half', -6, y, -6, rot0);
-                        addBrick('red_full', -4, y, -6, rot0);
-                        addBrick('red_full', 0, y, -6, rot0);
-                        addBrick('red_half', 4, y, -6, rot0);
-
-                        addBrick('red_half', -6, y, 4, rot0);
-                        addBrick('red_half', 4, y, 4, rot0);
-                        if (y > 2) {
-                            addBrick('red_full', -4, y, 4, rot0);
-                            addBrick('red_full', 0, y, 4, rot0);
-                        }
-
-                        addBrick('red_full', -6, y, -4, rotY90);
-                        addBrick('red_full', -6, y, 0, rotY90);
-                        addBrick('red_full', 4, y, -4, rotY90);
-                        addBrick('red_full', 4, y, 0, rotY90);
-                    }
-
-                    if (y >= 1 && y <= 5) {
-                        addBrick('fire_full', -2, y, -2, rot0);
-                        addBrick('fire_half', -2, y, 0, rot0);
-                        addBrick('fire_half', 0, y, 0, rot0);
-                    }
-                }
-                showToast('「二重構造蓄熱炉」テンプレートを読み込みました');
-            }
-
-            const maxL = bricks.reduce((max, b) => Math.max(max, b.gy + 1), 1);
-            const slider = document.getElementById('layer-slider');
-            slider.max = maxL + 2;
-            slider.value = maxL;
-            updateLayerVisibility(maxL);
-        }
-
-        // JSONデータ出力（クリップボードコピー）
-        function exportData() {
-            const payload = {
-                dim: brickDim,
-                bricks: bricks
+            const setTxt = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
             };
-            const jsonStr = JSON.stringify(payload, null, 2);
-            const textarea = document.createElement('textarea');
-            textarea.value = jsonStr;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-            showToast(`設計データ (${bricks.length}個) をクリップボードにコピーしました！`);
+            setTxt('count-fire-full', `${counts.fire_full} 個`);
+            setTxt('count-fire-half', `${counts.fire_half} 個`);
+            setTxt('count-fire-yokan', `${counts.fire_yokan} 個`);
+            setTxt('count-red-full', `${counts.red_full} 個`);
+            setTxt('count-red-half', `${counts.red_half} 個`);
+            setTxt('count-red-yokan', `${counts.red_yokan} 個`);
+            setTxt('count-total', `${totalWeight.toFixed(1)} 丁`);
+            setTxt('count-total-compact', `${totalWeight.toFixed(1)}丁`);
         }
 
-        // JSONインポートモーダルの開閉
+        // ヒートベンチプリセットデータ
+        const PRESET_HEATBENCH = {
+            dim: { l: 230, w: 115, h: 57.5 },
+            bricks: [
+                { id: 1797297637873.42, type: 'fire_full', gx: -6, gy: 0, gz: 6, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 0, z: 0 } } },
+                { id: 1797297637873.8198, type: 'fire_full', gx: -2, gy: 0, gz: 6, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 0, z: 0 } } },
+                { id: 1797297637873.9219, type: 'fire_full', gx: 2, gy: 0, gz: 6, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 0, z: 0 } } },
+                { id: 1797297637873.896, type: 'fire_full', gx: 6, gy: 0, gz: 6, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 0, z: 0 } } },
+                { id: 1797297637874.3645, type: 'fire_full', gx: 10, gy: 0, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 2, y: 2, z: 0 } } },
+                { id: 1797297637874.0771, type: 'fire_full', gx: 10, gy: 0, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 2, y: 2, z: 0 } } },
+                { id: 1797297637874.1868, type: 'fire_full', gx: 6, gy: 0, gz: 0, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 4, z: 0 } } },
+                { id: 1797297637874.7297, type: 'fire_full', gx: 2, gy: 0, gz: 0, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 4, z: 0 } } },
+                { id: 1797297637874.8584, type: 'fire_full', gx: -2, gy: 0, gz: 0, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 4, z: 0 } } },
+                { id: 1797297637874.1917, type: 'fire_full', gx: 8, gy: 0, gz: 2, rot: { axes: ['w', 'h', 'l'], rot: { x: 2, y: 2, z: 0 } } },
+                { id: 1797297637874.787, type: 'fire_full', gx: 4, gy: 0, gz: 4, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 4, z: 0 } } },
+                { id: 1797297637874.137, type: 'fire_full', gx: 4, gy: 0, gz: 2, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 4, z: 0 } } },
+                { id: 1797297637874.439, type: 'fire_full', gx: 0, gy: 0, gz: 2, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 4, z: 0 } } },
+                { id: 1797297637875.2625, type: 'fire_full', gx: 0, gy: 0, gz: 4, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 4, z: 0 } } },
+                { id: 1797297637875.965, type: 'fire_full', gx: -4, gy: 0, gz: 4, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 4, z: 0 } } },
+                { id: 1797297637875.3582, type: 'fire_full', gx: -4, gy: 0, gz: 2, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 4, z: 0 } } },
+                { id: 1797297637875.7715, type: 'fire_full', gx: -6, gy: 0, gz: 0, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 4, z: 0 } } },
+                { id: 1797297637875.8992, type: 'fire_full', gx: -10, gy: 0, gz: 6, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 4, z: 0 } } },
+                { id: 1797297637875.475, type: 'fire_full', gx: -12, gy: 0, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 2, y: 6, z: 0 } } },
+                { id: 1797297637875.7056, type: 'fire_full', gx: -12, gy: 0, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 2, y: 6, z: 0 } } },
+                { id: 1797297637876.3813, type: 'fire_full', gx: -10, gy: 0, gz: 0, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 0, z: 0 } } },
+                { id: 1797297637876.818, type: 'fire_full', gx: -10, gy: 0, gz: 2, rot: { axes: ['w', 'h', 'l'], rot: { x: 2, y: 2, z: 0 } } },
+                { id: 1797297637876.5874, type: 'fire_full', gx: -8, gy: 0, gz: 4, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 4, z: 0 } } },
+                { id: 1797297637876.0903, type: 'fire_full', gx: -8, gy: 0, gz: 2, rot: { axes: ['l', 'h', 'w'], rot: { x: 2, y: 4, z: 0 } } },
+                { id: 1797297637876.2363, type: 'fire_full', gx: 8, gy: 1, gz: 7, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 4, z: 0 } } },
+                { id: 1797297637877.14, type: 'fire_full', gx: 8, gy: 1, gz: 0, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 4, z: 0 } } },
+                { id: 1797297637878.843, type: 'fire_full', gx: 4, gy: 1, gz: 7, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 4, z: 0 } } },
+                { id: 1797297637878.2568, type: 'fire_half', gx: 10, gy: 1, gz: 3.5, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 4, z: 0 } } },
+                { id: 1797297643663.137, type: 'fire_full', gx: 11, gy: 3, gz: 4, rot: { axes: ['h', 'w', 'l'], rot: { x: 1, y: 2, z: 0 } } },
+                { id: 1797297645846.2222, type: 'fire_full', gx: 11, gy: 3, gz: 0, rot: { axes: ['h', 'w', 'l'], rot: { x: 1, y: 2, z: 0 } } },
+                { id: 1797297650179.6226, type: 'fire_full', gx: 7, gy: 3, gz: 7, rot: { axes: ['l', 'w', 'h'], rot: { x: 1, y: 4, z: 0 } } },
+                { id: 1797297658529.4434, type: 'fire_full', gx: 0, gy: 1, gz: 7, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 4, z: 0 } } },
+                { id: 1797297660612.5457, type: 'fire_full', gx: -4, gy: 1, gz: 7, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 4, z: 0 } } },
+                { id: 1797297688961.5442, type: 'fire_full', gx: 4, gy: 1, gz: 3.5, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 4, z: 0 } } },
+                { id: 1797297704794.0667, type: 'fire_full', gx: 7, gy: 3, gz: 3.5, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 2 } } },
+                { id: 1797297715843.718, type: 'fire_full', gx: 10, gy: 5, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 0, y: 0, z: 3 } } },
+                { id: 1797297726125.6982, type: 'fire_full', gx: 8, gy: 5, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 0, y: 4, z: 3 } } },
+                { id: 1797297729075.7402, type: 'fire_full', gx: 6, gy: 5, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 0, y: 4, z: 3 } } },
+                { id: 1797297752223.2654, type: 'fire_full', gx: 1, gy: 3, gz: 3.5, rot: { axes: ['l', 'w', 'h'], rot: { x: 2, y: 4, z: 1 } } },
+                { id: 1797297762218.2197, type: 'fire_full', gx: -2, gy: 1, gz: 3.5, rot: { axes: ['l', 'w', 'h'], rot: { x: 2, y: 4, z: 1 } } },
+                { id: 1797297765984.1794, type: 'fire_full', gx: 3, gy: 3, gz: 7, rot: { axes: ['l', 'w', 'h'], rot: { x: 2, y: 4, z: 1 } } },
+                { id: 1797297771066.2944, type: 'fire_full', gx: -1, gy: 3, gz: 7, rot: { axes: ['l', 'w', 'h'], rot: { x: 2, y: 4, z: 1 } } },
+                { id: 1797297777581.2234, type: 'fire_full', gx: 4, gy: 5, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 3, y: 6, z: 3 } } },
+                { id: 1797297778964.968, type: 'fire_full', gx: 2, gy: 5, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 3, y: 6, z: 3 } } },
+                { id: 1797297780814.5923, type: 'fire_full', gx: 0, gy: 5, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 3, y: 6, z: 3 } } },
+                { id: 1797297802713.8025, type: 'fire_full', gx: -8, gy: 1, gz: 3.5, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297808895.4624, type: 'fire_half', gx: -12, gy: 1, gz: 3.5, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297813994.9905, type: 'fire_full', gx: -11, gy: 3, gz: 3.5, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297815611.9146, type: 'fire_full', gx: -5, gy: 3, gz: 3.5, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297819344.2397, type: 'fire_full', gx: -8, gy: 1, gz: 7, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297821327.5762, type: 'fire_full', gx: -12, gy: 1, gz: 7, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297823927.5146, type: 'fire_full', gx: -12, gy: 1, gz: 0, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297828810.408, type: 'fire_full', gx: -8, gy: 1, gz: 0, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297829943.3682, type: 'fire_full', gx: -4, gy: 1, gz: 0, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297830977.515, type: 'fire_full', gx: 0, gy: 1, gz: 0, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297832477.725, type: 'fire_full', gx: 4, gy: 1, gz: 0, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297834510.7214, type: 'fire_full', gx: 7, gy: 3, gz: 0, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297836043.3547, type: 'fire_full', gx: 3, gy: 3, gz: 0, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297838493.4873, type: 'fire_full', gx: -1, gy: 3, gz: 0, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297839909.549, type: 'fire_full', gx: -5, gy: 3, gz: 0, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297840926.4111, type: 'fire_full', gx: -9, gy: 3, gz: 0, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 0, z: 0 } } },
+                { id: 1797297847376.7034, type: 'fire_full', gx: -12, gy: 3, gz: 0, rot: { axes: ['h', 'w', 'l'], rot: { x: 3, y: 2, z: 0 } } },
+                { id: 1797297850059.8167, type: 'fire_full', gx: -12, gy: 3, gz: 4, rot: { axes: ['h', 'w', 'l'], rot: { x: 3, y: 2, z: 0 } } },
+                { id: 1797297854476.8237, type: 'fire_full', gx: -5, gy: 3, gz: 7, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 4, z: 0 } } },
+                { id: 1797297856292.7854, type: 'fire_full', gx: -9, gy: 3, gz: 7, rot: { axes: ['l', 'w', 'h'], rot: { x: 3, y: 4, z: 0 } } },
+                { id: 1797297865742.133, type: 'fire_full', gx: -2, gy: 5, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297867541.6965, type: 'fire_full', gx: -4, gy: 5, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297869525.769, type: 'fire_full', gx: -6, gy: 5, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297871374.494, type: 'fire_full', gx: -8, gy: 5, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297874924.1228, type: 'fire_full', gx: -10, gy: 5, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297876307.3313, type: 'fire_full', gx: -12, gy: 5, gz: 4, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297878707.8145, type: 'fire_full', gx: -12, gy: 5, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297880724.1162, type: 'fire_full', gx: -10, gy: 5, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297881924.4497, type: 'fire_full', gx: -8, gy: 5, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297885356.098, type: 'fire_full', gx: -6, gy: 5, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297887274.2327, type: 'fire_full', gx: -4, gy: 5, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297888241.5059, type: 'fire_full', gx: -2, gy: 5, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297889590.0679, type: 'fire_full', gx: 0, gy: 5, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297890891.277, type: 'fire_full', gx: 2, gy: 5, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297892290.4177, type: 'fire_full', gx: 4, gy: 5, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297893706.8674, type: 'fire_full', gx: 6, gy: 5, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297895424.8176, type: 'fire_full', gx: 8, gy: 5, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } },
+                { id: 1797297900789.1382, type: 'fire_full', gx: 10, gy: 5, gz: 0, rot: { axes: ['w', 'h', 'l'], rot: { x: 1, y: 6, z: 1 } } }
+            ]
+        };
+
+        function loadPreset(name) {
+            if (name === 'heatbench') {
+                setBaseDimensions(PRESET_HEATBENCH.dim.l, PRESET_HEATBENCH.dim.w, PRESET_HEATBENCH.dim.h);
+                bricks = PRESET_HEATBENCH.bricks.map(b => ({
+                    ...b,
+                    id: Date.now() + Math.random(),
+                    rot: normalizeOrientation(b.rot)
+                }));
+                maxLayerFilter = 20;
+                renderAllBricks();
+                updateStats();
+                showToast('ヒートベンチを読み込みました');
+            }
+        }
+
+        function clearAll() {
+            bricks = [];
+            renderAllBricks();
+            updateStats();
+            showToast('すべてのレンガをクリアしました');
+        }
+
+        function setBaseDimensions(l, w, h) {
+            document.getElementById('dim-l').value = l;
+            document.getElementById('dim-w').value = w;
+            document.getElementById('dim-h').value = h;
+            updateBrickDimensions();
+        }
+
+        function updateBrickDimensions() {
+            const l = parseFloat(document.getElementById('dim-l').value) || 230;
+            const w = parseFloat(document.getElementById('dim-w').value) || 115;
+            const h = parseFloat(document.getElementById('dim-h').value) || 57.5;
+            brickDim = { l, w, h };
+            calculateUnitsFromDim();
+            rebuildGrid();
+            createPreviewMesh();
+            renderAllBricks();
+            updateRaycast();
+        }
+
+        function setBuildArea(x, z) {
+            document.getElementById('area-x').value = x;
+            document.getElementById('area-z').value = z;
+            updateBuildArea();
+        }
+
+        function updateBuildArea() {
+            const x = parseInt(document.getElementById('area-x').value, 10) || 16;
+            const z = parseInt(document.getElementById('area-z').value, 10) || 16;
+            buildAreaHalfBricks = { x, z };
+            rebuildGrid();
+            updateRaycast();
+        }
+
+        function resetCamera() {
+            if (!camera || !controls) return;
+            camera.position.set(10, 9, 12);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        }
+
+        function exportData() {
+            const payload = JSON.stringify({ dim: brickDim, bricks: bricks }, null, 2);
+            const tempInput = document.createElement('textarea');
+            tempInput.value = payload;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('設計データ(JSON)をクリップボードにコピーしました');
+            } catch (err) {
+                showToast('コピーに失敗しました');
+            }
+            document.body.removeChild(tempInput);
+        }
+
         function openImportModal() {
-            document.getElementById('import-textarea').value = '';
-            const modal = document.getElementById('import-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => document.getElementById('import-textarea').focus(), 50);
+            document.getElementById('import-modal').classList.remove('hidden');
+            document.getElementById('import-modal').classList.add('flex');
         }
 
         function closeImportModal() {
-            const modal = document.getElementById('import-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            document.getElementById('import-modal').classList.add('hidden');
+            document.getElementById('import-modal').classList.remove('flex');
         }
 
-        // JSONデータの読み込み実行
         function importData() {
             const raw = document.getElementById('import-textarea').value.trim();
-            if (!raw) {
-                showToast('JSONデータを貼り付けてください');
-                return;
-            }
-
+            if (!raw) return;
             try {
                 const parsed = JSON.parse(raw);
-                const loadedBricks = Array.isArray(parsed) ? parsed : parsed.bricks;
-
-                if (!Array.isArray(loadedBricks)) {
-                    throw new Error('Invalid brick array');
+                const list = Array.isArray(parsed) ? parsed : (parsed.bricks || []);
+                if (parsed.dim) {
+                    setBaseDimensions(parsed.dim.l || 230, parsed.dim.w || 115, parsed.dim.h || 57.5);
                 }
-
-                if (parsed.dim && parsed.dim.l && parsed.dim.w && parsed.dim.h) {
-                    setBaseDimensions(parsed.dim.l, parsed.dim.w, parsed.dim.h);
-                }
-
-                clearAll(true);
-
-                let validCount = 0;
-                loadedBricks.forEach(b => {
-                    if (b && BRICK_TYPES[b.type] && typeof b.gx === 'number' && typeof b.gy === 'number' && typeof b.gz === 'number') {
-                        addBrick(b.type, b.gx, b.gy, b.gz, b.rot !== undefined ? b.rot : { pose: 'flat', yaw: 0 });
-                        validCount++;
-                    }
-                });
-
-                const maxL = bricks.reduce((max, b) => {
-                    const sp = getBrickSpans(b.type, b.rot);
-                    return Math.max(max, b.gy + sp.spanY);
-                }, 1);
-                const slider = document.getElementById('layer-slider');
-                slider.max = Math.max(10, maxL + 2);
-                slider.value = maxL;
-                updateLayerVisibility(maxL);
-
+                bricks = list.map(b => ({
+                    ...b,
+                    id: Date.now() + Math.random(),
+                    rot: normalizeOrientation(b.rot)
+                }));
+                maxLayerFilter = 20;
+                renderAllBricks();
+                updateStats();
                 closeImportModal();
-                showToast(`設計データ (${validCount}個) を読み込みました！`);
+                showToast('JSONデータを読み込みました');
             } catch (e) {
-                showToast('JSONの形式が正しくありません。内容を確認してください');
+                showToast('JSONの形式が正しくありません');
             }
         }
 
-        // カメラリセット
-        function resetCamera() {
-            camera.position.set(12, 12, 14);
-            controls.target.set(0, 2, 0);
-            controls.update();
+        function openStatsModal() {
+            updateStats();
+            document.getElementById('stats-modal').classList.remove('hidden');
+            document.getElementById('stats-modal').classList.add('flex');
         }
 
-        // トースト通知表示
-        let toastTimeout;
+        function closeStatsModal() {
+            document.getElementById('stats-modal').classList.add('hidden');
+            document.getElementById('stats-modal').classList.remove('flex');
+        }
+
+        function openHelpModal() {
+            document.getElementById('help-modal').classList.remove('hidden');
+            document.getElementById('help-modal').classList.add('flex');
+        }
+
+        function closeHelpModal() {
+            document.getElementById('help-modal').classList.add('hidden');
+            document.getElementById('help-modal').classList.remove('flex');
+        }
+
+        let toastTimer = null;
         function showToast(msg) {
             const toast = document.getElementById('toast');
+            if (!toast) return;
             toast.textContent = msg;
             toast.classList.remove('opacity-0');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
+            toast.classList.add('opacity-100');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
                 toast.classList.add('opacity-0');
-            }, 2800);
-        }
-
-        // リサイズ対応
-        function onWindowResize() {
-            const container = document.getElementById('canvas-container');
-            camera.aspect = container.clientWidth / container.clientHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(container.clientWidth, container.clientHeight);
-        }
-
-        // アニメーションループ
-        function animate() {
-            requestAnimationFrame(animate);
-            controls.update();
-            renderer.render(scene, camera);
+            }, 2400);
         }
     </script>
 </body>
